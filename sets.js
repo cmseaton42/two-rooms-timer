@@ -49,6 +49,13 @@ const ROLES = {
   "Hot Potato":{t:'g',d:'Swaps cards with anyone who shares with them. Whoever holds it at the end loses.',e:'Whoever holds the Hot Potato loses.'},
   "Nuclear Tyrant":{t:'g',d:'Wins alone if neither the President nor the Bomber card shares with them.',e:'Nuclear Tyrant wins alone unless the President or the Bomber card shared with them.'},
   Agoraphobe:{t:'g',d:'Wins by never leaving their first room.',e:'Agoraphobe wins if they never changed rooms.'},
+  "Private Investigator":{t:'g',d:'Wins by naming the buried card at the end. Only works if you bury a card.',e:'Private Investigator: name the buried card before anyone turns it over. You win if you’re right.',first:1},
+  Angel:{d:'Must always tell the truth out loud.'},
+  Demon:{d:'Must always lie out loud.'},
+  Mime:{d:'Must try not to make a sound all game.'},
+  Mummy:{d:'Card share with a Mummy and you’re cursed: you have to stay quiet.'},
+  Paranoid:{d:'Can only card share, and only once all game.'},
+  Security:{d:'Once per game, reveals publicly to stop one player being sent as a hostage.'},
   Zombie:{t:'z',d:'Card share or color share with a Zombie and you join Team Zombie.',e:'Zombies win if every living player is a zombie.'},
 };
 const PB={blue:['President'],red:['Bomber']};
@@ -94,23 +101,29 @@ const SETS=[
   why:'A fight over who leads each room. The best choice for a big, experienced group.',tip:'Medics and Gorgons are optional in the rulebook. They join here at 18 and 20 players.'},
 ];
 
+/* Exact cards for n players: named cards, then team cards to even the sides, then a Gambler if one seat is left. */
 function buildDeck(s,n){
   const total=n+(s.bury?1:0);
   const b=[...s.blue],r=[...s.red],g=[...(s.grey||[])],z=[...(s.green||[])];
   (s.pairs||[]).forEach(p=>{b.push(p);r.push(p)});
-  let left=total-b.length-r.length-g.length-z.length;
+  let left=total-b.length-r.length-g.length-z.length,tb=0,tr=0;
   if(left<0) return null;
   (s.optional||[]).forEach(p=>{if(left>=2){b.push(p);r.push(p);left-=2}});
-  if(left%2){g.push('Gambler');left--}
-  return {b,r,g,z,team:left/2,total,bury:!!s.bury};
+  const gap=Math.min(left,Math.abs(b.length-r.length));
+  if(b.length<r.length)tb=gap;else tr=gap;
+  left-=gap;
+  if(left%2&&!g.includes('Gambler')){g.push('Gambler');left--}
+  tb+=Math.ceil(left/2);tr+=Math.floor(left/2);
+  return {b,r,g,z,tb,tr,total,bury:!!s.bury,uneven:b.length+tb!==r.length+tr};
 }
+const roleOf=(s,x)=>(s.custom&&s.custom[x])||(Object.prototype.hasOwnProperty.call(ROLES,x)?ROLES[x]:{});
 /* Hostage chart, rulebook p. 9. Columns are the 5, 4, 3, 2 and 1 minute rounds. */
 const CHART=[[10,[null,null,1,1,1]],[13,[2,2,2,1,1]],[17,[3,2,2,1,1]],[21,[4,3,2,1,1]],[30,[5,4,3,2,1]]];
 const roundsFor=(n,r)=>n<=10?3:r;
 const hostages=(n,r)=>CHART.find(c=>n<=c[0])[1].slice(5-roundsFor(n,r));
 function endChecks(s,n){
   const d=buildDeck(s,n),names=[...new Set([...d.b,...d.r,...d.g,...d.z])];
-  const list=names.map(x=>ROLES[x]).filter(x=>x.e);
-  return {first:list.filter(x=>x.first).map(x=>x.e),rest:list.filter(x=>!x.first).map(x=>x.e),doctor:names.includes('Doctor')};
+  const list=names.map(x=>({x,...roleOf(s,x)})).map(o=>o.own&&o.t==='g'&&o.d?{...o,e:o.x+': '+o.d}:o).filter(o=>o.e);
+  return {first:list.filter(o=>o.first).map(o=>o.e),rest:list.filter(o=>!o.first).map(o=>o.e),doctor:names.includes('Doctor'),engineer:names.includes('Engineer')};
 }
-if(typeof module!=='undefined') module.exports={ROLES,SETS,buildDeck,hostages,endChecks};
+if(typeof module!=='undefined') module.exports={ROLES,SETS,buildDeck,roleOf,hostages,endChecks};

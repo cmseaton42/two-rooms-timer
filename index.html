@@ -32,7 +32,7 @@ h2{font-size:30px;margin:30px 0 10px}
 main h2:first-child{margin-top:0}
 .players{display:flex;align-items:center;gap:14px}
 .step{width:60px;height:60px;border-radius:50%;background:var(--ink);color:#fff;font-size:32px;line-height:1;flex:none}
-.players output{font:700 76px/.8 Passion,Impact,sans-serif;min-width:92px;text-align:center}
+.players input{width:104px;border:0;border-bottom:4px solid var(--ink);border-radius:0;background:none;color:var(--ink);padding:0;-moz-appearance:textfield;appearance:textfield;font:700 76px/.8 Passion,Impact,sans-serif;min-width:92px;text-align:center}
 .players p{line-height:1.25}
 .seg{display:flex;background:#cfd8e8;border-radius:12px;padding:4px;gap:4px}
 .seg button{flex:1;min-height:46px;border-radius:9px;padding:4px 6px;line-height:1.15}
@@ -78,6 +78,28 @@ dl{display:grid;gap:8px;margin-bottom:14px}dt{font-weight:700}dd{margin:0}
 .bar p{flex:1;line-height:1.2;min-width:0}
 .bar .btn{font-size:19px}
 
+.players input::-webkit-inner-spin-button{appearance:none;margin:0}
+#picked{margin-top:22px;border:3px solid var(--ink);border-radius:14px;background:var(--card);padding:16px 14px 2px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}#picked h2{margin:0;overflow-wrap:anywhere}
+.nm{overflow-wrap:anywhere}
+.need{margin-bottom:10px}
+.tiles{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}
+.tiles li{color:#fff;border-radius:8px;min-height:54px;padding:6px 6px;font-weight:700;font-size:14.5px;letter-spacing:-.01em;hyphens:auto;line-height:1.15;overflow-wrap:anywhere;display:flex;flex-direction:column;justify-content:space-between}
+.tiles li b{font:700 24px/1 Passion,Impact,sans-serif}
+.wide{display:block;width:100%;margin-bottom:14px}
+#lvl button{font-size:16px;padding:4px 2px}
+.fl{display:block;font-weight:700;margin:14px 0 6px}
+.tx{width:100%;min-height:50px;font:inherit;color:inherit;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;background:var(--card)}
+.err{color:#a3141d;font-weight:700}.err:not(:empty){margin-top:6px}
+.chk{display:flex;gap:12px;margin-top:18px;align-items:flex-start}.chk input{width:26px;height:26px;flex:none;accent-color:var(--ink)}
+.roles{list-style:none;padding:0;border-top:2px solid var(--ink)}
+.roles li{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #8d99b0}
+.roles li>div:first-child{min-width:0;overflow-wrap:anywhere}.roles p{font-size:15.5px;line-height:1.3;color:#3d475c}
+.tg2{display:flex;gap:6px;flex:none}.tg2 button{min-width:66px;min-height:48px;border-radius:10px;background:#cfd8e8;font-weight:700;padding:4px 8px}
+.tg2 .b,.tg2 .r,.tg2 .g,.tg2 .z{color:#fff}.tg2 .b{background:var(--blue)}.tg2 .r{background:var(--red)}.tg2 .g{background:var(--grey)}.tg2 .z{background:#3f6b2c}
+#build header h2{margin:0;font-size:40px;text-align:center}#ct{margin-bottom:12px}
+.bar .alt{background:#cfd8e8;color:var(--ink)}#build .bar .btn{padding:10px 14px}
+
 /* game: Red's room takes over as time runs out */
 #game{position:fixed;inset:0;color:#fff;background:var(--blue);overflow:auto}
 #wall{position:fixed;inset:0;background:var(--red);transform:translateX(50%);border-left:10px solid var(--ink);will-change:transform}
@@ -102,20 +124,21 @@ dl{display:grid;gap:8px;margin-bottom:14px}dt{font-weight:700}dd{margin:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 dialog{border:0;border-radius:16px;padding:22px;max-width:min(420px,90vw);margin:auto;color:var(--ink)}
 dialog::backdrop{background:#141d33cc}dialog h2{margin:0 0 8px}dialog div{display:flex;gap:10px;margin-top:18px}dialog .btn{flex:1}
-dialog .alt{background:#cfd8e8;color:var(--ink)}
+dialog p{overflow-wrap:anywhere}dialog .alt{background:#cfd8e8;color:var(--ink)}
 </style>
 </head>
 <body>
 <div id="setup">
 <header><div class="wrap"><h1><span>Two Rooms</span> <span>and a Boom</span></h1></div></header>
 <main class="wrap">
-  <h2>Players</h2>
+  <h2 id="ph">Players</h2>
   <div class="players">
     <button class="step" id="less" aria-label="One fewer player">−</button>
-    <output id="n" aria-live="polite">10</output>
+    <input id="n" type="number" inputmode="numeric" min="6" max="30" aria-labelledby="ph" autocomplete="off">
     <button class="step" id="more" aria-label="One more player">+</button>
     <p id="split"></p>
   </div>
+  <section id="picked" aria-live="polite"></section>
   <h2>Rounds</h2>
   <div class="seg" id="len">
     <button data-v="3">3 rounds<br>6 minutes</button>
@@ -123,17 +146,18 @@ dialog .alt{background:#cfd8e8;color:var(--ink)}
     <button data-v="5">5 rounds<br>15 minutes</button>
   </div>
   <p class="note" id="hnote"></p>
-  <h2>Characters</h2>
+  <h2 id="lh">Layouts</h2>
+  <button class="btn wide" id="new">Build your own layout</button>
   <div class="seg" id="lvl">
-    <button data-v="all">All</button><button data-v="basic">Basic</button><button data-v="medium">Medium</button><button data-v="advanced">Advanced</button>
+    <button data-v="all">All</button><button data-v="mine">Mine</button><button data-v="basic">Basic</button><button data-v="medium">Medium</button><button data-v="advanced">Advanced</button>
   </div>
   <p class="flab" id="bl">Player range</p>
   <div class="bands" id="bands" role="group" aria-labelledby="bl"></div>
   <p class="note" id="fit" aria-live="polite"></p>
   <div id="sets"></div>
   <div class="about">
-    <p><b>Two phones, one per room.</b> Send this setup to the other room, then have both leaders press start together. <button class="btn" id="share" style="margin-top:8px;display:block">Send to the other room</button></p>
-    <p style="margin-top:18px">Round lengths, hostage counts and card lists follow the publisher’s <a href="https://cdn.1j1ju.com/medias/ef/63/0c-two-rooms-and-a-boom-rulebook.pdf">version 4.0 rulebook</a>. Each set shows its page. The one exception is The Second Game, from <a href="https://boardgamegeek.com/thread/982550/how-i-introduce-2r1b-to-a-new-group">a BoardGameGeek host’s guide</a>.</p>
+    <p><b>Two phones, one per room.</b> Send this setup to the other room (your own layouts go with it), then have both leaders press start together. <button class="btn" id="share" style="margin-top:8px;display:block">Send to the other room</button></p>
+    <p style="margin-top:18px">Round lengths, hostage counts and card lists follow the publisher’s <a href="https://cdn.1j1ju.com/medias/ef/63/0c-two-rooms-and-a-boom-rulebook.pdf">version 4.0 rulebook</a>. Each layout shows its page. Layouts you build are saved in this browser, on this phone only. The one exception is The Second Game, from <a href="https://boardgamegeek.com/thread/982550/how-i-introduce-2r1b-to-a-new-group">a BoardGameGeek host’s guide</a>.</p>
     <p>The rulebook allows up to 5 rounds but doesn’t describe a 4 round game. Here it’s the 4, 3, 2 and 1 minute rounds from the same chart. Star ratings and maximum players are this app’s own judgment.</p>
     <p>An unofficial helper for the game by Alan Gerding and Sean McCoy. You need your own copy to play.</p>
   </div>
@@ -141,13 +165,35 @@ dialog .alt{background:#cfd8e8;color:var(--ink)}
 <div class="bar"><div class="wrap"><p id="sum"></p><button class="btn gold" id="go">Set up game</button></div></div>
 </div>
 
+<form id="build" hidden novalidate>
+<header><div class="wrap"><h2 id="bt">Build a layout</h2></div></header>
+<main class="wrap">
+  <label class="fl" for="bn">Name</label><input class="tx" id="bn" maxlength="40" autocomplete="off" placeholder="Cousins vs. uncles">
+  <p class="err" id="be" role="alert"></p>
+  <p class="flab" id="dl">Difficulty</p><div class="seg" id="bs" role="group" aria-labelledby="dl"></div>
+  <label class="chk"><input type="checkbox" id="bb"> <span><b>Bury a card.</b> One card goes face down, out of play. This adds the President’s Daughter and the Martyr as backups.</span></label>
+  <h2>Characters</h2>
+  <p class="note">The President and the Bomber are always in. Blue Team, Red Team and Gambler cards fill any seats you leave open.</p>
+  <div id="br"></div>
+  <h3 class="cat">Not in the list?</h3>
+  <p class="note">Add any other card from your box, or one you made up.</p>
+  <label class="fl" for="cn">Character name</label><input class="tx" id="cn" maxlength="30" autocomplete="off">
+  <label class="fl" for="cd">What it does (optional)</label><input class="tx" id="cd" maxlength="160" autocomplete="off">
+  <p class="flab" id="cl">Team</p>
+  <div class="seg" id="ct" role="group" aria-labelledby="cl"><button type="button" data-t="">Both</button><button type="button" data-t="b">Blue</button><button type="button" data-t="r">Red</button><button type="button" data-t="g">Grey</button></div>
+  <p class="err" id="ce" role="alert"></p>
+  <button type="button" class="btn wide" id="ca">Add character</button>
+</main>
+<div class="bar"><div class="wrap"><p id="bsum" aria-live="polite"></p><button type="button" class="btn alt" id="bx">Cancel</button><button class="btn gold">Save</button></div></div>
+</form>
+
 <div id="game" hidden><div id="wall"></div><div class="stage">
   <div class="top"><button id="quit">Quit</button><span id="rnd"></span><button id="snd" aria-pressed="true">Sound on</button></div>
   <div class="mid" id="mid"></div>
   <div class="ctl" id="ctl"></div>
 </div></div>
 
-<dialog id="dlg"><h2>Quit this game?</h2><p>The timer stops and you go back to setup. Your players and characters stay picked.</p><div><button class="btn alt" id="stay">Keep playing</button><button class="btn" id="leave">Quit game</button></div></dialog>
+<dialog id="dlg"><h2 id="dt"></h2><p id="dp"></p><div><button class="btn alt" id="dno"></button><button class="btn" id="dyes"></button></div></dialog>
 
 <script>
 /* Character sets. Role data is paraphrased from the publisher's rulebook and character guide.
@@ -201,6 +247,13 @@ const ROLES = {
   "Hot Potato":{t:'g',d:'Swaps cards with anyone who shares with them. Whoever holds it at the end loses.',e:'Whoever holds the Hot Potato loses.'},
   "Nuclear Tyrant":{t:'g',d:'Wins alone if neither the President nor the Bomber card shares with them.',e:'Nuclear Tyrant wins alone unless the President or the Bomber card shared with them.'},
   Agoraphobe:{t:'g',d:'Wins by never leaving their first room.',e:'Agoraphobe wins if they never changed rooms.'},
+  "Private Investigator":{t:'g',d:'Wins by naming the buried card at the end. Only works if you bury a card.',e:'Private Investigator: name the buried card before anyone turns it over. You win if you’re right.',first:1},
+  Angel:{d:'Must always tell the truth out loud.'},
+  Demon:{d:'Must always lie out loud.'},
+  Mime:{d:'Must try not to make a sound all game.'},
+  Mummy:{d:'Card share with a Mummy and you’re cursed: you have to stay quiet.'},
+  Paranoid:{d:'Can only card share, and only once all game.'},
+  Security:{d:'Once per game, reveals publicly to stop one player being sent as a hostage.'},
   Zombie:{t:'z',d:'Card share or color share with a Zombie and you join Team Zombie.',e:'Zombies win if every living player is a zombie.'},
 };
 const PB={blue:['President'],red:['Bomber']};
@@ -246,45 +299,90 @@ const SETS=[
   why:'A fight over who leads each room. The best choice for a big, experienced group.',tip:'Medics and Gorgons are optional in the rulebook. They join here at 18 and 20 players.'},
 ];
 
+/* Exact cards for n players: named cards, then team cards to even the sides, then a Gambler if one seat is left. */
 function buildDeck(s,n){
   const total=n+(s.bury?1:0);
   const b=[...s.blue],r=[...s.red],g=[...(s.grey||[])],z=[...(s.green||[])];
   (s.pairs||[]).forEach(p=>{b.push(p);r.push(p)});
-  let left=total-b.length-r.length-g.length-z.length;
+  let left=total-b.length-r.length-g.length-z.length,tb=0,tr=0;
   if(left<0) return null;
   (s.optional||[]).forEach(p=>{if(left>=2){b.push(p);r.push(p);left-=2}});
-  if(left%2){g.push('Gambler');left--}
-  return {b,r,g,z,team:left/2,total,bury:!!s.bury};
+  const gap=Math.min(left,Math.abs(b.length-r.length));
+  if(b.length<r.length)tb=gap;else tr=gap;
+  left-=gap;
+  if(left%2&&!g.includes('Gambler')){g.push('Gambler');left--}
+  tb+=Math.ceil(left/2);tr+=Math.floor(left/2);
+  return {b,r,g,z,tb,tr,total,bury:!!s.bury,uneven:b.length+tb!==r.length+tr};
 }
+const roleOf=(s,x)=>(s.custom&&s.custom[x])||(Object.prototype.hasOwnProperty.call(ROLES,x)?ROLES[x]:{});
 /* Hostage chart, rulebook p. 9. Columns are the 5, 4, 3, 2 and 1 minute rounds. */
 const CHART=[[10,[null,null,1,1,1]],[13,[2,2,2,1,1]],[17,[3,2,2,1,1]],[21,[4,3,2,1,1]],[30,[5,4,3,2,1]]];
 const roundsFor=(n,r)=>n<=10?3:r;
 const hostages=(n,r)=>CHART.find(c=>n<=c[0])[1].slice(5-roundsFor(n,r));
 function endChecks(s,n){
   const d=buildDeck(s,n),names=[...new Set([...d.b,...d.r,...d.g,...d.z])];
-  const list=names.map(x=>ROLES[x]).filter(x=>x.e);
-  return {first:list.filter(x=>x.first).map(x=>x.e),rest:list.filter(x=>!x.first).map(x=>x.e),doctor:names.includes('Doctor')};
+  const list=names.map(x=>({x,...roleOf(s,x)})).map(o=>o.own&&o.t==='g'&&o.d?{...o,e:o.x+': '+o.d}:o).filter(o=>o.e);
+  return {first:list.filter(o=>o.first).map(o=>o.e),rest:list.filter(o=>!o.first).map(o=>o.e),doctor:names.includes('Doctor'),engineer:names.includes('Engineer')};
 }
-if(typeof module!=='undefined') module.exports={ROLES,SETS,buildDeck,hostages,endChecks};
+if(typeof module!=='undefined') module.exports={ROLES,SETS,buildDeck,roleOf,hostages,endChecks};
 
 </script>
 <script>
 const $=q=>document.querySelector(q), KEY='tworooms-v1';
 const S={n:10,r:3,band:"mine",set:'first',lvl:'all',open:null,sound:1,game:null};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+/* ---------- your own layouts, kept in this browser ---------- */
+const MYKEY='tworooms-layouts';
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+// Accepts only well-formed data, because layouts can also arrive in a shared link.
+function norm(o){
+  if(!o||typeof o!=='object')return null;
+  const str=(x,m)=>typeof x==='string'?x.trim().slice(0,m):'',arr=x=>Array.isArray(x)?x.slice(0,60):[];
+  const name=str(o.name,40);if(!name)return null;
+  const own=[],seen=new Set();
+  arr(o.own).forEach(c=>{const n=str(c&&c.n,30);if(n&&!has(ROLES,n)&&!seen.has(n)){seen.add(n);own.push({n,t:['b','r','g'].includes(c.t)?c.t:'',d:str(c.d,160)})}});
+  const teamOf=n=>{const c=own.find(c=>c.n===n);return c?c.t:has(ROLES,n)?(ROLES[n].t||''):null};
+  const pick=(a,ts)=>[...new Set(arr(a))].filter(n=>typeof n==='string'&&!/^(President|Bomber|Blue Team|Red Team)$/.test(n)&&ts.includes(teamOf(n)));
+  return {id:/^my-[a-z0-9]{4,20}$/.test(o.id)?o.id:'my-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    name,stars:Math.min(5,Math.max(1,Math.round(o.stars)||2)),bury:o.bury?1:0,
+    blue:['President',...pick(o.blue,['b',''])],red:['Bomber',...pick(o.red,['r',''])],grey:pick(o.grey,['g']),green:pick(o.green,['z']),own};
+}
+function toSet(m){
+  const custom=Object.create(null);m.own.forEach(c=>custom[c.n]={t:c.t,d:c.d||'Your own character.',own:1});
+  const k=m.blue.length+m.red.length+m.grey.length+m.green.length;
+  return {...m,custom,mine:1,min:Math.max(6,k-(m.bury?1:0)),max:30,src:'My layout',why:'',tip:''};
+}
+let RAW=[],MY=[];
+const setMine=a=>{RAW=a;MY=a.map(toSet)};
+try{setMine((JSON.parse(localStorage.getItem(MYKEY))||[]).map(norm).filter(Boolean))}catch(e){}
+function saveMine(){try{localStorage.setItem(MYKEY,JSON.stringify(RAW));return true}catch(e){return false}}
+const ALL=()=>[...MY,...SETS],getSet=id=>ALL().find(s=>s.id===id);
+const pack=m=>{const {id,...x}=m;return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(x)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unpack=t=>norm({...JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),id:''});
+
 const q=new URLSearchParams(location.search);
-if(q.has('p')&&!S.game){S.n=+q.get('p');S.r=+q.get('r');S.set=q.get('s')}
+if(q.has('p')&&!S.game){
+  S.n=+q.get('p');S.r=+q.get('r');S.set=q.get('s');
+  const m=/^#l=([\w-]{1,12000})$/.exec(location.hash);
+  if(m)try{const l=unpack(m[1]),same=l&&RAW.find(x=>pack(x)===pack(l));
+    if(l&&!same){setMine([...RAW,l]);saveMine()}
+    if(l)S.set=(same||l).id}catch(e){}
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+}
 if(S.game&&!S.game.r)S.game.r=S.game.long?5:3;
 if(S.long)S.r=5;
 delete S.long;
 if(![3,4,5].includes(S.r))S.r=3;
 S.n=Math.min(30,Math.max(6,Math.round(S.n)||10));
-const cur=()=>SETS.find(s=>s.id===S.set);
-if(!cur())S.set='first';
+if(S.game&&!getSet(S.game.set))S.game=null;
+if(!getSet(S.set))S.set='first';
+const cur=()=>getSet(S.set);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const tier=s=>s.stars<=2?'basic':s.stars===3?'medium':'advanced';
 const fits=s=>S.n>=s.min&&S.n<=s.max;
-const rng=s=>s.min===s.max?`Exactly ${s.min} players`:`${s.min} to ${s.max} players`;
+const playable=s=>S.n>=s.min&&(s.min!==s.max||S.n===s.max);
+const rng=s=>s.mine?`${s.min} or more players`:s.min===s.max?`Exactly ${s.min} players`:`${s.min} to ${s.max} players`;
 const pl=(k,w)=>k+' '+w+(k===1?'':'s');
 const rounds=()=>roundsFor(S.n,S.r);
 const BANDS=[['mine'],['6-10',6,10],['11-13',11,13],['14-17',14,17],['18-21',18,21],['22-30',22,30],['any',6,30]];
@@ -293,68 +391,175 @@ const inBand=s=>{const b=BANDS.find(b=>b[0]===S.band);return S.band==='mine'?fit
 const at=s=>Math.min(s.max,Math.max(s.min,S.n));
 
 /* ---------- setup ---------- */
+const lines=d=>[['b','Blue',d.b,d.tb,'Blue Team'],['r','Red',d.r,d.tr,'Red Team'],['g','Grey',d.g,0],['z','Green',d.z,0]].filter(x=>x[2].length);
 function cardsHTML(s,n){
-  const d=buildDeck(s,n),L=(c,t,a,k=0)=>a.length?`<p><b class="k ${c}">${t} ${a.length+k}</b> ${a.join(', ')}</p>`:'';
-  const T=x=>d.team?[`${d.team}&nbsp;×&nbsp;${x} Team`]:[],k=d.team?d.team-1:0;
-  return `<div class="cards">${L('b','Blue',[...d.b,...T('Blue')],k)}${L('r','Red',[...d.r,...T('Red')],k)}${L('g','Grey',d.g)}${L('z','Green',d.z)}</div>`;
+  return `<div class="cards">${lines(buildDeck(s,n)).map(([c,t,a,k,tn])=>`<p><b class="k ${c}">${t} ${a.length+k}</b> ${a.map(esc).join(', ')}${k?`, ${k}&nbsp;×&nbsp;${tn}`:''}</p>`).join('')}</div>`;
+}
+function tilesHTML(s,n){
+  return lines(buildDeck(s,n)).map(([c,t,a,k,tn])=>`<h4>${t}: ${pl(a.length+k,'card')}</h4><ul class="tiles">${a.map(x=>`<li class="${c}">${esc(x)}</li>`).join('')}${k?`<li class="${c}">${tn}<b>×${k}</b></li>`:''}</ul>`).join('');
 }
 function countsHTML(s){
   if(s.min===s.max)return '';
   let rows='';
-  for(let n=s.min;n<=s.max;n++){const d=buildDeck(s,n),x=[...(s.optional||[]).filter(o=>d.b.includes(o)).map(o=>`2 × ${o}`),...(d.g.includes('Gambler')?['Gambler']:[])];
-    rows+=`<tr${n===S.n?' class="now"':''}><th scope="row">${n}</th><td>${d.team}</td><td>${d.team}</td><td>${x.join(', ')||'None'}</td><td>${d.total}</td></tr>`}
-  const d0=buildDeck(s,s.min),base=[...new Set([...d0.b,...d0.r,...d0.g,...d0.z])].filter(x=>x!=='Gambler').map(x=>(s.pairs||[]).includes(x)?`${x}&nbsp;×&nbsp;2`:x);
+  for(let n=s.min;n<=s.max;n++){const d=buildDeck(s,n),x=[...(s.optional||[]).filter(o=>d.b.includes(o)).map(o=>`2 × ${o}`),...(d.g.includes('Gambler')&&!(s.grey||[]).includes('Gambler')?['Gambler']:[])];
+    rows+=`<tr${n===S.n?' class="now"':''}><th scope="row">${n}</th><td>${d.tb}</td><td>${d.tr}</td><td>${x.join(', ')||'None'}</td><td>${d.total}</td></tr>`}
+  const p=s.pairs||[],both=s.blue.filter(x=>s.red.includes(x)),dbl=x=>p.includes(x)||both.includes(x);
+  const base=[...new Set([...s.blue,...s.red,...p,...(s.grey||[]),...(s.green||[])])].map(x=>esc(x)+(dbl(x)?'&nbsp;×&nbsp;2':''));
   return `<h4>Exact cards at each player count</h4><p>Always use: ${base.join(', ')}. Then add:</p>
   <table><thead><tr><th scope="col">Players</th><th scope="col">Blue Team</th><th scope="col">Red Team</th><th scope="col">Also add</th><th scope="col">Total cards</th></tr></thead><tbody>${rows}</tbody></table>
-  ${s.noTeam?`<p class="note">The rulebook’s list for this set has no plain team cards. It says “at least ${s.printed}”, so this app uses them to fill extra seats.</p>`:''}`;
+  ${s.noTeam?`<p class="note">The rulebook’s list for this layout has no plain team cards. It says “at least ${s.printed}”, so this app uses them to fill extra seats.</p>`:''}`;
 }
 function rolesHTML(s,n){
   const d=buildDeck(s,n);
-  return `<h4>What each character does</h4><dl>${[...new Set([...d.b,...d.r,...d.g,...d.z])].map(x=>`<div><dt class="t${ROLES[x].t||''}">${x}</dt><dd>${ROLES[x].d}</dd></div>`).join('')}</dl>`;
+  return `<h4>What each character does</h4><dl>${[...new Set([...d.b,...d.r,...d.g,...d.z])].map(x=>`<div><dt class="t${roleOf(s,x).t||''}">${esc(x)}</dt><dd>${esc(roleOf(s,x).d||'')}</dd></div>`).join('')}</dl>`;
+}
+const linked=d=>d.bury?d.g.filter(x=>['Sniper','Target','Decoy','Ahab','Moby','Wife','Mistress'].includes(x)):[];
+const buryStep=d=>linked(d).length?`Set aside ${linked(d).join(', ')}. Shuffle the rest and bury one face down without looking, then shuffle the set-aside cards back in`:'';
+function pickedHTML(){
+  const s=cur(),ok=playable(s),notes=[];
+  let body;
+  if(ok){
+    const d=buildDeck(s,S.n),m=Math.max(d.tb,d.tr);
+    if(d.uneven)notes.push('The teams are uneven at this player count. Try one more player, or change the characters.');
+    if(m>7)notes.push(`You need ${m} plain cards for one team. The basic deck has 7 of each, so use spare cards or add more characters.`);
+    if(!s.mine&&S.n>s.max)notes.push(`This is above the ${s.max} players this app suggests, but the cards still add up.`);
+    if(s.tip)notes.push(s.tip);
+    body=`<p><b>${d.total} cards for ${S.n} players</b>${s.bury?'. '+(buryStep(d)||'Bury one face down without looking')+'.':''}</p>${tilesHTML(s,S.n)}${notes.map(x=>`<p class="note">${x}</p>`).join('')}`;
+  }else body=`<p class="need"><b>${s.min===s.max?`This layout is for exactly ${s.min} players.`:`This layout needs at least ${s.min} players.`}</b> Type a new player count above, or pick another layout.</p><button class="btn sm" data-n="${s.min}">Use ${s.min} players</button>`;
+  return `<div class="ph"><h2>${esc(s.name)}</h2><span class="stars" role="img" aria-label="Difficulty ${s.stars} out of 5">${'★'.repeat(s.stars)}<i>${'★'.repeat(5-s.stars)}</i></span></div>${body}
+  <div class="acts"><button class="btn sm" data-p="list">Change layout</button>${s.mine?'<button class="link" data-p="edit">Edit</button><button class="link" data-p="del">Delete</button>':''}<button class="link" data-p="copy">Copy and edit</button></div>`;
 }
 function draw(){
-  $('#n').textContent=S.n;$('#less').disabled=S.n<=6;$('#more').disabled=S.n>=30;
+  if(document.activeElement!==$('#n'))$('#n').value=S.n;
+  $('#less').disabled=S.n<=6;$('#more').disabled=S.n>=30;
   const a=Math.ceil(S.n/2);$('#split').textContent=S.n%2?`Start with ${a} in one room and ${S.n-a} in the other`:`Start with ${a} in each room`;
+  $('#picked').innerHTML=pickedHTML();
   document.querySelectorAll('#len button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.v===rounds());b.disabled=+b.dataset.v>3&&S.n<=10});
   $('#hnote').textContent='Hostages from each room, by round: '+hostages(S.n,S.r).join(', ')+'.'+(S.n<=10?' With 10 or fewer players the rulebook allows only 3 rounds, and no color sharing.':'');
   document.querySelectorAll('#lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.lvl));
   $('#bands').innerHTML=BANDS.map(b=>`<button data-b="${b[0]}" aria-pressed="${b[0]===S.band}">${b[0]==='mine'?`My group (${S.n})`:b[0]==='any'?'Any size':b[1]+' to '+b[2]}</button>`).join('');
-  const list=SETS.filter(s=>(S.lvl==='all'||tier(s)===S.lvl)&&inBand(s)),bn=BANDS.find(b=>b[0]===S.band);
+  const lvlOK=s=>S.lvl==='all'||(S.lvl==='mine'?s.mine:!s.mine&&tier(s)===S.lvl);
+  const list=ALL().filter(s=>lvlOK(s)&&inBand(s)),bn=BANDS.find(b=>b[0]===S.band);
   const who=S.band==='mine'?`${S.n} players`:S.band==='any'?'groups of any size':`groups of ${bn[1]} to ${bn[2]}`;
-  $('#fit').textContent=list.length?`${pl(list.length,'set')} for ${who}.`:`No ${S.lvl} sets for ${who}. Try another level or player range.`;
+  $('#fit').textContent=list.length?`${pl(list.length,'layout')} for ${who}.`:S.lvl==='mine'?(MY.length?`None of your layouts work for ${who}. Try “Any size”.`:'You haven’t built a layout yet. Tap “Build your own layout” to make one.'):`No ${S.lvl} layouts for ${who}. Try another level or player range.`;
   const item=s=>{
-    const f=fits(s),o=S.open===s.id,n=at(s);
-    return `<li class="${s.id===S.set&&f?'pick':''}"><button class="row" data-id="${s.id}" aria-expanded="${o}">
-    <span class="nm">${s.name}</span><span class="stars" role="img" aria-label="Difficulty ${s.stars} out of 5">${'★'.repeat(s.stars)}<i>${'★'.repeat(5-s.stars)}</i></span>
+    const o=S.open===s.id,n=at(s),on=s.id===S.set;
+    return `<li class="${on?'pick':''}"><button class="row" data-id="${s.id}" aria-expanded="${o}">
+    <span class="nm">${esc(s.name)}</span><span class="stars" role="img" aria-label="Difficulty ${s.stars} out of 5">${'★'.repeat(s.stars)}<i>${'★'.repeat(5-s.stars)}</i></span>
     <span class="rng">${rng(s)}</span><span class="rng">${s.src}</span></button>
     <p class="for"><b>${buildDeck(s,n).total} cards for ${n} players</b>${s.bury?', with one buried face down':''}</p>${cardsHTML(s,n)}
-    <div class="acts">${f?(s.id===S.set?'<span class="on">✓ Picked</span>':`<button class="btn sm" data-use="${s.id}">Use this set</button>`):`<button class="btn sm" data-fix="${s.id}">Change to ${n} players</button>`}<button class="link" data-more="${s.id}">${o?'Hide details':'Roles and other player counts'}</button></div>
-    ${o?`<div class="body"><p>${s.why}${s.tip?' '+s.tip:''}</p>${countsHTML(s)}${rolesHTML(s,n)}</div>`:''}</li>`};
-  $('#sets').innerHTML=[['basic','Basic'],['medium','Medium'],['advanced','Advanced']].map(([k,t])=>{const a=list.filter(s=>tier(s)===k);
+    <div class="acts">${on?'<span class="on">✓ Selected</span>':`<button class="btn sm" data-use="${s.id}">Select this layout</button>`}<button class="link" data-more="${s.id}">${o?'Hide details':'Roles and other player counts'}</button></div>
+    ${o?`<div class="body">${s.why||s.tip?`<p>${s.why} ${s.tip}</p>`:''}${countsHTML(s)}${rolesHTML(s,n)}</div>`:''}</li>`};
+  $('#sets').innerHTML=[['mine','My layouts'],['basic','Basic'],['medium','Medium'],['advanced','Advanced']].map(([k,t])=>{const a=list.filter(s=>k==='mine'?s.mine:!s.mine&&tier(s)===k);
     return a.length?`<section><h3 class="cat">${t}</h3><ul class="sets">${a.map(item).join('')}</ul></section>`:''}).join('');
-  const c=cur(),f=fits(c);
-  $('#sum').innerHTML=f?`<b>${c.name}</b><br>${S.n} players, ${rounds()} rounds`:`<b>Pick a character set</b><br>${c.name} doesn’t suit ${S.n}`;
+  const c=cur(),f=playable(c);
+  $('#sum').innerHTML=f?`<b>${esc(c.name)}</b><br>${S.n} players, ${rounds()} rounds`:`<b>${esc(c.name)}</b><br>Needs ${s1(c)} players`;
   $('#go').disabled=!f;$('#go').style.opacity=f?1:.45;
   save();
 }
-$('#less').onclick=()=>{S.n=Math.max(6,S.n-1);draw()};
-$('#more').onclick=()=>{S.n=Math.min(30,S.n+1);draw()};
+const s1=c=>c.min===c.max?'exactly '+c.min:c.min+' or more';
+const setN=v=>{S.n=Math.min(30,Math.max(6,v));draw();$('#n').value=S.n};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+$('#less').onclick=()=>setN(S.n-1);
+$('#more').onclick=()=>setN(S.n+1);
+$('#n').onfocus=e=>e.target.select();
+$('#n').oninput=e=>{const v=Math.round(+e.target.value);if(v>=6&&v<=30){S.n=v;draw()}};
+$('#n').onblur=e=>{const v=Math.round(+e.target.value);setN(e.target.value===''||!Number.isFinite(v)?S.n:v)};
+$('#n').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('#len').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.r=+b.dataset.v;draw()}};
 $('#lvl').onclick=e=>{const b=e.target.closest('button');if(b){S.lvl=b.dataset.v;draw()}};
 $('#bands').onclick=e=>{const b=e.target.closest('button');if(b){S.band=b.dataset.b;draw();$(`[data-b="${S.band}"]`).focus()}};
+$('#picked').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;const D=b.dataset,s=cur();
+  if(D.n)return setN(+D.n);
+  if(D.p==='list')return $('#lh').scrollIntoView({behavior:calm});
+  if(D.p==='edit')return openBuild(RAW.find(m=>m.id===s.id));
+  if(D.p==='copy')return openBuild(asRaw(s));
+  if(D.p==='del'&&await ask('Delete this layout?',`“${s.name}” will be removed from this phone. This can’t be undone.`,'Delete layout','Keep it')){
+    setMine(RAW.filter(m=>m.id!==s.id));saveMine();S.set='first';draw();
+  }
+};
 $('#sets').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
-  const D=b.dataset,id=D.id||D.more||D.use||D.fix,s=SETS.find(x=>x.id===id),row=()=>$(`[data-id="${id}"]`),y=row().getBoundingClientRect().top;
-  if(D.fix){S.n=at(s);S.set=id}else if(D.use)S.set=id;else S.open=S.open===id?null:id;
+  const D=b.dataset,id=D.id||D.more;
+  if(D.use){S.set=D.use;draw();scrollTo({top:$('main').offsetTop,behavior:calm});$('#n').focus({preventScroll:true});return}
+  const row=()=>$(`[data-id="${id}"]`),y=row().getBoundingClientRect().top;
+  S.open=S.open===id?null:id;
   draw();scrollBy(0,row().getBoundingClientRect().top-y);
   (D.more?$(`[data-more="${id}"]`):row()).focus({preventScroll:true});
 };
 $('#share').onclick=async()=>{
-  const u=location.origin+location.pathname+`?p=${S.n}&r=${rounds()}&s=${S.set}`,b=$('#share');
+  const s=cur(),u=location.origin+location.pathname+`?p=${S.n}&r=${rounds()}&s=${S.set}`+(s.mine?'#l='+pack(RAW.find(m=>m.id===s.id)):''),b=$('#share');
   try{ if(navigator.share) await navigator.share({title:'Two Rooms and a Boom timer',url:u});
     else{await navigator.clipboard.writeText(u);b.textContent='Link copied'} }
   catch(e){ if(e.name!=='AbortError') prompt('Copy this link',u) }
   setTimeout(()=>b.textContent='Send to the other room',2500);
+};
+let answer;
+function ask(t,p,yes,no){$('#dt').textContent=t;$('#dp').textContent=p;$('#dyes').textContent=yes;$('#dno').textContent=no;
+  $('#dlg').returnValue='';$('#dlg').showModal();$('#dno').focus();return new Promise(r=>answer=r)}
+$('#dyes').onclick=()=>$('#dlg').close('yes');$('#dno').onclick=()=>$('#dlg').close('');
+$('#dlg').onclose=()=>answer&&answer($('#dlg').returnValue==='yes');
+
+/* ---------- builder ---------- */
+let B=null,B0='',cT='',backY=0;
+const asRaw=s=>{if(s.mine)return {...RAW.find(m=>m.id===s.id),id:'',name:(s.name+' copy').slice(0,40)};
+  const p=s.pairs||[];return {id:'',name:(s.name+' copy').slice(0,40),stars:s.stars,bury:s.bury?1:0,blue:[...s.blue,...p],red:[...s.red,...p],grey:[...(s.grey||[])],green:[...(s.green||[])],own:[]}};
+const snap=()=>JSON.stringify({...B,name:$('#bn').value});
+function openBuild(m){
+  backY=scrollY;B=JSON.parse(JSON.stringify(m||{id:'',name:'',stars:2,bury:0,blue:['President'],red:['Bomber'],grey:[],green:[],own:[]}));
+  $('#bt').textContent=B.id?'Edit layout':'Build a layout';$('#bn').value=B.name;$('#cn').value=$('#cd').value='';$('#be').textContent=$('#ce').textContent='';cT='';
+  B0=snap();$('#setup').hidden=true;$('#build').hidden=false;drawBuild();scrollTo(0,0);
+}
+function closeBuild(top){B=null;$('#build').hidden=true;$('#setup').hidden=false;draw();scrollTo(0,top?$('main').offsetTop:backY)}
+const side=c=>({b:B.blue,r:B.red,g:B.grey,z:B.green})[c];
+function toggle(n,c,on){const a=side(c),i=a.indexOf(n);if(on===undefined)on=i<0;if(on&&i<0)a.push(n);if(!on&&i>=0)a.splice(i,1)}
+function drawBuild(){
+  $('#bs').innerHTML=[1,2,3,4,5].map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===B.stars}" aria-label="${k} out of 5">${k} ★</button>`).join('');
+  $('#bb').checked=!!B.bury;
+  document.querySelectorAll('#ct button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===cT));
+  const all=[...B.own.map(c=>({n:c.n,t:c.t,d:c.d||'Your own character.',own:1})),...Object.keys(ROLES).filter(n=>!/^(President|Bomber|Blue Team|Red Team)$/.test(n)).sort().map(n=>({n,t:ROLES[n].t||'',d:ROLES[n].d}))];
+  const W={b:'Blue',r:'Red',g:'Grey',z:'Green'};
+  const row=o=>`<li><div><b>${esc(o.n)}</b><p>${esc(o.d)}</p>${o.own?`<button type="button" class="link" data-rm="${esc(o.n)}">Remove from list</button>`:''}</div><div class="tg2">${(o.t?[o.t]:['b','r']).map(c=>{const on=side(c).includes(o.n);
+    return `<button type="button" class="${on?c:''}" data-r="${esc(o.n)}" data-c="${c}" aria-pressed="${on}" aria-label="${W[c]} ${esc(o.n)}">${on?'✓ ':''}${W[c]}</button>`}).join('')}</div></li>`;
+  $('#br').innerHTML=[['Your characters',o=>o.own],['Red and blue',o=>!o.own&&!o.t],['Blue only',o=>!o.own&&o.t==='b'],['Red only',o=>!o.own&&o.t==='r'],['On their own side',o=>!o.own&&(o.t==='g'||o.t==='z')]]
+    .map(([t,f])=>{const a=all.filter(f);return a.length?`<h3 class="cat">${t}</h3><ul class="roles">${a.map(row).join('')}</ul>`:''}).join('');
+  const s=toSet(B),k=B.blue.length+B.red.length+B.grey.length+B.green.length,inn=n=>[...B.blue,...B.red,...B.grey].includes(n);
+  const w=[];
+  [['Sniper','Target','Decoy'],['Ahab','Moby'],['Wife','Mistress'],['Doctor','Engineer']].forEach(g=>{const i=g.filter(inn);if(i.length&&i.length<g.length)w.push(`${i[0]} goes with ${g.filter(x=>!inn(x)).join(' and ')}`)});
+  if(!B.bury&&inn('Private Investigator'))w.push('The Private Investigator needs a buried card');
+  $('#bsum').innerHTML=s.min>30?`<b>${k} characters</b><br>That’s too many. The most is 30 players.`:`<b>${k} characters, ${s.min}+ players</b>${w.length?`<br>${w[0]}.`:B.blue.length!==B.red.length?`<br>${B.blue.length} blue, ${B.red.length} red`:''}`;
+}
+$('#new').onclick=()=>openBuild();
+$('#bs').onclick=e=>{const b=e.target.closest('button');if(b){B.stars=+b.dataset.k;drawBuild();$(`[data-k="${B.stars}"]`).focus()}};
+$('#bb').onchange=e=>{B.bury=e.target.checked?1:0;if(B.bury){toggle('President’s Daughter','b',true);toggle('Martyr','r',true)}drawBuild()};
+$('#br').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+  if(D.rm){B.own=B.own.filter(c=>c.n!==D.rm);['b','r','g'].forEach(c=>toggle(D.rm,c,false));return drawBuild()}
+  toggle(D.r,D.c);
+  if(B.bury&&(!B.blue.includes('President’s Daughter')||!B.red.includes('Martyr')))B.bury=0;
+  drawBuild();[...document.querySelectorAll('#br [data-r]')].find(x=>x.dataset.r===D.r&&x.dataset.c===D.c).focus({preventScroll:true});
+};
+$('#ct').onclick=e=>{const b=e.target.closest('button');if(b){cT=b.dataset.t;drawBuild()}};
+$('#ca').onclick=()=>{
+  const n=$('#cn').value.trim(),lc=n.toLowerCase();
+  if(!n){$('#ce').textContent='Type a character name first.';return $('#cn').focus()}
+  if([...Object.keys(ROLES),...B.own.map(c=>c.n)].some(x=>x.toLowerCase()===lc)){$('#ce').textContent=`${n} is already in the list above.`;return}
+  if(B.own.length>=30){$('#ce').textContent='You can add up to 30 of your own characters.';return}
+  B.own.push({n,t:cT,d:$('#cd').value.trim()});(cT?[cT]:['b','r']).forEach(c=>toggle(n,c,true));
+  $('#cn').value=$('#cd').value='';$('#ce').textContent='';drawBuild();$('#br').scrollIntoView({behavior:calm});
+};
+$('#bx').onclick=async()=>{if(snap()===B0||await ask('Discard your changes?','This layout won’t be saved.','Discard','Keep building'))closeBuild()};
+$('#build').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('.tx')){e.preventDefault();e.target.id==='cn'||e.target.id==='cd'?$('#ca').click():e.target.blur()}};
+$('#build').onsubmit=e=>{
+  e.preventDefault();const fail=t=>{$('#be').textContent=t;$('#bn').scrollIntoView({block:'center'});$('#bn').focus({preventScroll:true})};
+  B.name=$('#bn').value.trim();
+  if(!B.name)return fail('Give your layout a name.');
+  if(ALL().some(s=>s.id!==B.id&&s.name.toLowerCase()===B.name.toLowerCase()))return fail('You already have a layout with that name. Try another.');
+  if(toSet(B).min>30)return fail('This layout has more characters than the 30 player limit. Remove a few.');
+  const m=norm(B),was=RAW;setMine(was.some(x=>x.id===m.id)?was.map(x=>x.id===m.id?m:x):[...was,m]);
+  if(!saveMine()){setMine(was);return fail('Your browser blocked saving. Turn off private browsing, or free up some storage, then try again.')}
+  S.set=m.id;closeBuild(true);
 };
 
 /* ---------- sound and screen ---------- */
@@ -386,8 +591,8 @@ const btn=(id,t,c='')=>`<button class="btn ${c}" data-a="${id}">${t}</button>`;
 let shownSec=-1;
 function render(){
   const g=S.game;$('#setup').hidden=!!g;$('#game').hidden=!g;if(!g)return;
-  const s=SETS.find(x=>x.id===g.set),h=hostages(g.n,g.r)[g.i],N=durs().length,last=g.i===N-1;
-  $('#rnd').textContent=['deal','reveal','boom'].includes(g.phase)?s.name:`Round ${g.i+1} of ${N}`;
+  const s=getSet(g.set),h=hostages(g.n,g.r)[g.i],N=durs().length,last=g.i===N-1;
+  $('#rnd').innerHTML=['deal','reveal','boom'].includes(g.phase)?esc(s.name):`Round ${g.i+1} of ${N}`;
   $('#snd').textContent=S.sound?'Sound on':'Sound off';$('#snd').setAttribute('aria-pressed',!!S.sound);
   $('#game').className=g.phase==='boom'?'boom':'';shownSec=-1;
   const M=$('#mid'),C=$('#ctl');
@@ -395,7 +600,7 @@ function render(){
     setWall(.5);const d=buildDeck(s,g.n);
     const sl=S.n%2?`${Math.ceil(g.n/2)} in one room, ${Math.floor(g.n/2)} in the other`:`${g.n/2} in each room`;
     M.innerHTML=`<div class="panel"><div class="big" style="font-size:52px;margin-bottom:14px">Deal the cards</div><ol class="steps">
-     <li>Split up: ${sl}.</li><li>Shuffle ${d.total} cards${d.bury?', then put one aside face down without looking':''}.</li><li>Deal one to each player.</li>
+     <li>Split up: ${sl}.</li><li>${buryStep(d)||`Shuffle ${d.total} cards${d.bury?', then put one aside face down without looking':''}`}.</li><li>Deal one to each player.</li>
      ${d.b.includes('Ambassador')?'<li>Ambassadors announce themselves and turn their cards face up.</li>':''}
      ${(g.n<=10&&!s.colorOK)||s.tip.startsWith(NOCOLOR)?'<li>No color sharing or color reveals this game.</li>':''}
      <li>Start the round in both rooms together. Then each room picks a leader.</li></ol></div>`;
@@ -415,12 +620,12 @@ function render(){
     C.innerHTML=last?btn('reveal','Hostages swapped','gold main'):btn('next',`Start round ${g.i+2}`,'gold main');
   } else if(g.phase==='reveal'){
     setWall(.5);const e=endChecks(s,g.n).first;
-    M.innerHTML=`<div class="big">Ready?</div><p>Stay with your final room. Keep your cards hidden.</p>${e.length?`<div class="panel"><ul class="steps">${e.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}`;
+    M.innerHTML=`<div class="big">Ready?</div><p>Stay with your final room. Keep your cards hidden.</p>${e.length?`<div class="panel"><ul class="steps">${e.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}`;
     C.innerHTML=btn('boom','Reveal and boom','gold main');
   } else {
-    setWall(0);const {rest:e,doctor}=endChecks(s,g.n),bury=buildDeck(s,g.n).bury;
+    setWall(0);const {rest:e,doctor,engineer}=endChecks(s,g.n),bury=buildDeck(s,g.n).bury;
     M.innerHTML=`<div class="big">Boom!</div><p class="swap">President and Bomber, show your cards.</p><div class="panel"><ul class="steps">
-     ${bury?'<li>Turn over the buried card. If it’s a key role, its backup takes over.</li>':''}${doctor?'<li><b>Same room:</b> Red wins if the Bomber card shared with the Engineer. If not, Blue wins if the President card shared with the Doctor.</li><li><b>Different rooms:</b> Blue wins if the President card shared with the Doctor. If not, Red wins if the Bomber card shared with the Engineer.</li><li><b>Neither pair shared:</b> nobody wins.</li>':'<li><b>Same room:</b> Red wins.</li><li><b>Different rooms:</b> Blue wins.</li>'}${e.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+     ${bury?'<li>Turn over the buried card. If it’s a key role, its backup takes over.</li>':''}${doctor&&!engineer?'<li><b>Same room:</b> Red wins.</li><li><b>Different rooms:</b> Blue wins if the President card shared with the Doctor. If not, Red wins.</li>':engineer&&!doctor?'<li><b>Same room:</b> Red wins if the Bomber card shared with the Engineer. If not, Blue wins.</li><li><b>Different rooms:</b> Blue wins.</li>':doctor?'<li><b>Same room:</b> Red wins if the Bomber card shared with the Engineer. If not, Blue wins if the President card shared with the Doctor.</li><li><b>Different rooms:</b> Blue wins if the President card shared with the Doctor. If not, Red wins if the Bomber card shared with the Engineer.</li><li><b>Neither pair shared:</b> nobody wins.</li>':'<li><b>Same room:</b> Red wins.</li><li><b>Different rooms:</b> Blue wins.</li>'}${e.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
     C.innerHTML=btn('again','Play again','gold main')+btn('home','Change setup');
   }
   $('#game').scrollTop=0;
@@ -454,9 +659,7 @@ const act={
 $('#ctl').onclick=e=>{const b=e.target.closest('[data-a]');if(b)act[b.dataset.a]()};
 $('#go').onclick=()=>{wake();S.game={n:S.n,r:rounds(),set:S.set,i:0,left:0,phase:'deal'};save();render()};
 $('#snd').onclick=()=>{S.sound=S.sound?0:1;wake();save();$('#snd').textContent=S.sound?'Sound on':'Sound off';$('#snd').setAttribute('aria-pressed',!!S.sound)};
-$('#quit').onclick=()=>$('#dlg').showModal();
-$('#stay').onclick=()=>$('#dlg').close();
-$('#leave').onclick=()=>{$('#dlg').close();act.home()};
+$('#quit').onclick=async()=>{if(await ask('Quit this game?','The timer stops and you go back to setup. Your players and layout stay picked.','Quit game','Keep playing'))act.home()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.game){if(ac)wake();tick()}});
 draw();render();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
