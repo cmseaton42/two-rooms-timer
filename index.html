@@ -39,20 +39,34 @@ main h2:first-child{margin-top:0}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
 .seg button:disabled{opacity:.55;cursor:default}
 .note{margin-top:8px;font-size:15.5px;color:#3d475c}
-.sets{list-style:none;padding:0;margin-top:14px;border-top:2px solid var(--ink)}
+.sets{list-style:none;padding:0;border-top:2px solid var(--ink)}
 .sets>li{border-bottom:2px solid var(--ink)}
 .row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;padding:14px 0;align-items:center}
-.row h3{font-size:25px}
+.nm{font:700 25px/.95 Passion,Impact,sans-serif}
 .row .rng{font-size:15.5px;color:#3d475c}
 .row>:nth-child(even){text-align:right}
 .stars{letter-spacing:1px;font-size:19px;color:var(--ink);white-space:nowrap}
 .stars i{font-style:normal;color:#a9b4c8}
-.pick .row{background:var(--gold);margin:0 -12px;padding:14px 12px;width:calc(100% + 24px)}
-.off .row{opacity:.72}
+.pick{background:var(--gold);margin:0 -12px;padding:0 12px}.pick .stars i{color:#a87a00}.pick .rng,.pick .note{color:var(--ink)}
+.cat{font-size:34px;margin:26px 0 8px}
+.flab{margin:14px 0 6px;font-weight:700}
+.bands{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bands button{min-height:46px;border-radius:10px;background:#cfd8e8;line-height:1.15;padding:4px}
+.bands button:first-child{grid-column:span 2}
+.bands button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
+.for{margin-bottom:6px}
+.cards p{margin-bottom:6px;line-height:1.4}
+.k{color:#fff;border-radius:5px;padding:2px 7px;font-size:15px;white-space:nowrap}
+.z{background:#3f6b2c}.tz{color:#3f6b2c}
+.acts{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:6px 0 14px}
+.btn.sm{min-height:44px;padding:6px 14px}.on{font-weight:700;min-height:44px;display:flex;align-items:center}
+.link{min-height:44px;text-decoration:underline;text-underline-offset:3px}
+h4{font-size:18px;margin:14px 0 6px}
+table{width:100%;border-collapse:collapse;margin:8px 0 6px;font-size:15.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 6px 6px 0;border-bottom:1px solid #8d99b0;vertical-align:bottom}thead th{line-height:1.15}
+tr.now{font-weight:700}tr.now th::after{content:" (you)";white-space:nowrap}
 .body{padding:8px 0 20px}
 .body>p{margin-bottom:12px}
-.deck{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0 0 14px}
-.deck li{color:#fff;border-radius:6px;padding:5px 9px;font-size:15.5px;font-weight:700;line-height:1.25}
 .b{background:var(--blue)}.r{background:var(--red)}.g{background:var(--grey)}
 .tb{color:var(--blue)}.tr{color:var(--red)}.tg{color:var(--grey)}
 dl{display:grid;gap:8px;margin-bottom:14px}dt{font-weight:700}dd{margin:0}
@@ -104,19 +118,23 @@ dialog .alt{background:#cfd8e8;color:var(--ink)}
   </div>
   <h2>Rounds</h2>
   <div class="seg" id="len">
-    <button data-v="0">3 rounds<br>6 minutes</button>
-    <button data-v="1">5 rounds<br>15 minutes</button>
+    <button data-v="3">3 rounds<br>6 minutes</button>
+    <button data-v="4">4 rounds<br>10 minutes</button>
+    <button data-v="5">5 rounds<br>15 minutes</button>
   </div>
   <p class="note" id="hnote"></p>
   <h2>Characters</h2>
   <div class="seg" id="lvl">
     <button data-v="all">All</button><button data-v="basic">Basic</button><button data-v="medium">Medium</button><button data-v="advanced">Advanced</button>
   </div>
-  <p class="note" id="fit"></p>
-  <ul class="sets" id="sets"></ul>
+  <p class="flab" id="bl">Player range</p>
+  <div class="bands" id="bands" role="group" aria-labelledby="bl"></div>
+  <p class="note" id="fit" aria-live="polite"></p>
+  <div id="sets"></div>
   <div class="about">
     <p><b>Two phones, one per room.</b> Send this setup to the other room, then have both leaders press start together. <button class="btn" id="share" style="margin-top:8px;display:block">Send to the other room</button></p>
-    <p style="margin-top:18px">Sets marked “Rulebook” come from the publisher’s <a href="https://cdn.1j1ju.com/medias/ef/63/0c-two-rooms-and-a-boom-rulebook.pdf">tutorial and playtester lists</a>. “Fan teaching order” follows <a href="https://boardgamegeek.com/thread/982550/how-i-introduce-2r1b-to-a-new-group">a BoardGameGeek host’s guide</a>. Star ratings and the top of each player range are this app’s own judgment.</p>
+    <p style="margin-top:18px">Round lengths, hostage counts and card lists follow the publisher’s <a href="https://cdn.1j1ju.com/medias/ef/63/0c-two-rooms-and-a-boom-rulebook.pdf">version 4.0 rulebook</a>. Each set shows its page. The one exception is The Second Game, from <a href="https://boardgamegeek.com/thread/982550/how-i-introduce-2r1b-to-a-new-group">a BoardGameGeek host’s guide</a>.</p>
+    <p>The rulebook allows up to 5 rounds but doesn’t describe a 4 round game. Here it’s the 4, 3, 2 and 1 minute rounds from the same chart. Star ratings and maximum players are this app’s own judgment.</p>
     <p>An unofficial helper for the game by Alan Gerding and Sean McCoy. You need your own copy to play.</p>
   </div>
 </main>
@@ -137,8 +155,8 @@ dialog .alt{background:#cfd8e8;color:var(--ink)}
 const ROLES = {
   President:{t:'b',d:'Blue wins if the President ends the game away from the Bomber.'},
   Bomber:{t:'r',d:'Red wins if the Bomber ends the game in the President’s room.'},
-  Doctor:{t:'b',d:'The President must card share with the Doctor, or Blue loses.',e:'Did the President card share with the Doctor? If not, Blue loses.'},
-  Engineer:{t:'r',d:'The Bomber must card share with the Engineer, or Red loses.',e:'Did the Bomber card share with the Engineer? If not, the bomb never goes off and Red loses.'},
+  Doctor:{t:'b',d:'The President must card share with the Doctor, or Blue can’t win.'},
+  Engineer:{t:'r',d:'The Bomber must card share with the Engineer, or Red can’t win.'},
   Nurse:{t:'b',d:'Stands in for the Doctor if the Doctor is the buried card.'},
   Tinkerer:{t:'r',d:'Stands in for the Engineer if the Engineer is the buried card.'},
   "President’s Daughter":{t:'b',d:'Becomes the President if the President is the buried card.'},
@@ -160,7 +178,9 @@ const ROLES = {
   Enforcer:{d:'Once per round, forces two other players to card share with each other.'},
   Agent:{d:'Once per round, forces one player to card share with them.'},
   Mayor:{d:'Reveals publicly to have their leader vote count twice.'},
-  Usurper:{d:'Once per game, reveals publicly to become the leader on the spot.'},
+  Usurper:{d:'Once per game, reveals publicly to become the leader on the spot. Not in the last round.'},
+  Medic:{d:'Card share with a Medic and you lose every condition you’ve picked up.'},
+  Gorgon:{d:'Card share with a Gorgon and you become stoned: you can’t vote for a leader.'},
   Capitalist:{t:'b',d:'Anyone who card shares with them swaps their card for a Blue Team card.'},
   Socialist:{t:'r',d:'Anyone who card shares with them swaps their card for a Red Team card.'},
   Gambler:{t:'g',d:'Before the big reveal, guesses which team won. Wins if right.',e:'Gambler: before anyone reveals, say who you think won.',first:1},
@@ -175,97 +195,89 @@ const ROLES = {
   Moby:{t:'g',d:'Wins if Ahab ends with the Bomber and Moby doesn’t.'},
   Wife:{t:'g',d:'Wins if she ends with the President and the Mistress doesn’t.',e:'Wife wins if she’s with the President and the Mistress isn’t. Flip it for the Mistress.'},
   Mistress:{t:'g',d:'Wins if she ends with the President and the Wife doesn’t.'},
-  Cupid:{t:'b',d:'Once per game, makes two players fall in love. They must end in the same room.',e:'Cupid’s couple must be in the same room, or they both lose.'},
-  Eris:{t:'r',d:'Once per game, makes two players hate each other. They must end in different rooms.',e:'Eris’s pair must be in different rooms, or they both lose.'},
+  Cupid:{t:'r',d:'Once per game, makes two players fall in love. They must end in the same room.',e:'Cupid’s couple must be in the same room, or they both lose.'},
+  Eris:{t:'b',d:'Once per game, makes two players hate each other. They must end in different rooms.',e:'Eris’s pair must be in different rooms, or they both lose.'},
   MI6:{t:'g',d:'Wins by card sharing with both the President and the Bomber.',e:'MI6 wins if they card shared with both the President and the Bomber.'},
   "Hot Potato":{t:'g',d:'Swaps cards with anyone who shares with them. Whoever holds it at the end loses.',e:'Whoever holds the Hot Potato loses.'},
   "Nuclear Tyrant":{t:'g',d:'Wins alone if neither the President nor the Bomber card shares with them.',e:'Nuclear Tyrant wins alone unless the President or the Bomber card shared with them.'},
   Agoraphobe:{t:'g',d:'Wins by never leaving their first room.',e:'Agoraphobe wins if they never changed rooms.'},
-  Zombie:{t:'g',d:'Card share with a Zombie and you join Team Zombie.',e:'Zombies win if every living player is a zombie.'},
+  Zombie:{t:'z',d:'Card share or color share with a Zombie and you join Team Zombie.',e:'Zombies win if every living player is a zombie.'},
 };
 const PB={blue:['President'],red:['Bomber']};
-const RULEBOOK='Rulebook', FAN='Fan teaching order';
+const NOCOLOR='No color sharing in this set, whatever your group size.';
+/* page: page of the version 4.0 rulebook where the list is printed.
+   printed: minimum players as printed (6 is the rulebook's default for tutorial sets).
+   optional: pairs the rulebook marks optional, added when there are enough players.
+   noTeam: the printed list has no Blue Team or Red Team cards. */
 const SETS=[
- {id:'first',name:'First Boom',stars:1,min:6,max:17,src:RULEBOOK,...PB,
-  why:'The game in its simplest form. Start here if anyone is new.',
-  tip:'With 10 or fewer players, skip color sharing. It gives too much away.'},
- {id:'doctor',name:'Fun with Card Sharing',stars:2,min:8,max:18,src:RULEBOOK,blue:['President','Doctor'],red:['Bomber','Engineer'],
-  why:'Gives the President and the Bomber someone to find, so nobody can just hide.',
-  tip:'Both teams can lose. Remind everyone before you start.'},
- {id:'shy',name:'Doctors and Shy Guys',stars:2,min:10,max:20,src:FAN,blue:['President','Doctor'],red:['Bomber','Engineer'],pairs:['Shy Guy'],
-  why:'Adds one easy rule: some people can’t show you their card. Talking matters more.',
-  tip:'“I’m a Shy Guy” is also a great lie.'},
- {id:'color',name:'Fun with Color Sharing',stars:2,min:11,max:20,src:RULEBOOK,...PB,pairs:['Coy Boy','Spy'],
-  why:'Teaches color sharing, then makes you doubt it. Spies show the wrong color.',
-  tip:'Check that both Spies understand which team they’re really on.'},
- {id:'standard',name:'The Standard',stars:2,min:7,max:20,bury:1,src:RULEBOOK,blue:['President','Doctor','President’s Daughter','Nurse'],red:['Bomber','Engineer','Martyr','Tinkerer'],
-  why:'The rulebook’s everyday set. One card stays hidden, and backups cover the key roles.',
-  tip:'Take one card at random and put it aside without looking.'},
+ {id:'first',name:'The Basic Game',stars:1,min:6,max:17,printed:6,src:'Rulebook, basic game',...PB,
+  why:'The game in its simplest form. Start here if anyone is new.',tip:''},
+ {id:'cardshare',name:'My First Card Share',stars:2,min:6,max:18,printed:6,src:'Rulebook p. 13',...PB,pairs:['Negotiator'],
+  why:'Teaches card sharing: two players show each other their full cards at the same time.',tip:NOCOLOR},
+ {id:'doctor',name:'Fun with Card Sharing',stars:2,min:6,max:18,printed:6,src:'Rulebook p. 14',blue:['President','Doctor'],red:['Bomber','Engineer'],
+  why:'Gives the President and the Bomber someone to find, so nobody can just hide.',tip:NOCOLOR+' Both teams can lose, so say that before you start.'},
+ {id:'color',name:'Fun with Color Sharing',stars:2,min:6,max:20,printed:6,src:'Rulebook p. 15',...PB,pairs:['Coy Boy','Spy'],colorOK:1,
+  why:'Teaches color sharing, then makes you doubt it. Spies show the wrong color.',tip:'Color sharing is allowed here even with 10 or fewer players, as practice.'},
+ {id:'standard',name:'The Standard',stars:2,min:7,max:20,printed:7,bury:1,src:'Rulebook p. 22',blue:['President','Doctor','President’s Daughter','Nurse'],red:['Bomber','Engineer','Martyr','Tinkerer'],
+  why:'The rulebook’s everyday set. One card stays hidden, and backups cover the key roles.',tip:'Burying a card is the rulebook’s suggestion. This list includes it.'},
 
- {id:'lovehate',name:'Love and Hate for Six',stars:3,min:6,max:6,src:RULEBOOK,...PB,grey:['Ahab','Moby','Wife','Mistress'],
-  why:'Made for exactly six. Everyone has a rival and there are no filler roles.',
-  tip:'Read all six goals aloud before you deal.'},
- {id:'sudden',name:'Sudden Death',stars:3,min:6,max:14,src:RULEBOOK,blue:['President','Doctor','Tuesday Knight'],red:['Bomber','Engineer','Dr. Boom'],
-  why:'The wrong card share ends the game on the spot. Great for small, bold groups.',
-  tip:'Games can end in a minute, so plan to play a few.'},
- {id:'grey',name:'Grey-duation',stars:3,min:9,max:17,src:RULEBOOK,...PB,grey:['Sniper','Target','Decoy','Intern','Victim'],
-  why:'Introduces grey roles: players with their own goals who aren’t on either team.',
-  tip:'The Sniper takes their shot before anyone reveals.'},
- {id:'second',name:'The Second Game',stars:3,min:10,max:22,src:FAN,blue:['President','Doctor'],red:['Bomber','Engineer'],pairs:['Shy Guy','Criminal','Psychologist'],
-  why:'The next step after Doctors and Shy Guys. Sharing can now silence you, and someone can cure it.',
-  tip:'If you card share with a Criminal, you’re shy from then on.'},
- {id:'valentine',name:'Valentine’s Day',stars:3,min:12,max:18,src:RULEBOOK,blue:['President','Cupid'],red:['Bomber','Eris'],grey:['Ahab','Moby','Wife','Mistress','Rival','Intern','Survivor','Victim'],
-  why:'Couples, rivals and grudges. Each goal is easy, but together they pull the rooms apart.',
-  tip:'Most of these players don’t care who wins. Make deals.'},
+ {id:'lovehate',name:'6 Player Game of Love & Hate',stars:3,min:6,max:6,printed:6,src:'Rulebook p. 21',...PB,grey:['Ahab','Moby','Wife','Mistress'],
+  why:'Made for exactly six. Everyone has a rival and there are no filler roles.',tip:'Read all six goals aloud before you deal.'},
+ {id:'sudden',name:'Sudden Death Card Sharing',stars:3,min:6,max:14,printed:6,src:'Rulebook p. 14',blue:['President','Doctor','Tuesday Knight'],red:['Bomber','Engineer','Dr. Boom'],
+  why:'The wrong card share ends the game on the spot. Great for small, bold groups.',tip:NOCOLOR+' With six players, this is also the “6 Player Instant Death” set on page 21.'},
+ {id:'grey',name:'Grey-duation',stars:3,min:7,max:17,printed:7,src:'Rulebook p. 17',...PB,grey:['Sniper','Target','Decoy','Victim','Intern'],
+  why:'Introduces grey roles: players with their own goals who aren’t on either team.',tip:'Never bury the Sniper, Target or Decoy. They need each other.'},
+ {id:'second',name:'The Second Game',stars:3,min:10,max:22,src:'Not in the rulebook',blue:['President','Doctor'],red:['Bomber','Engineer'],pairs:['Shy Guy','Criminal','Psychologist'],
+  why:'A BoardGameGeek host’s follow-up for new groups. Sharing can silence you, and someone can cure it.',tip:'If you card share with a Criminal, you’re shy from then on.'},
+ {id:'valentine',name:'Valentine’s Day',stars:3,min:12,max:18,printed:12,src:'Rulebook p. 23',blue:['President','Eris'],red:['Bomber','Cupid'],grey:['Ahab','Moby','Wife','Mistress','Rival','Intern','Survivor','Victim'],
+  why:'Couples, rivals and grudges. Each goal is easy, but together they pull the rooms apart.',tip:'Most of these players don’t care who wins. Make deals.'},
 
- {id:'infection',name:'Arbitrary Infection',stars:4,min:11,max:20,bury:1,src:RULEBOOK,blue:['President','Doctor','President’s Daughter','Nurse'],red:['Bomber','Engineer','Martyr','Tinkerer'],grey:['Agoraphobe','Zombie'],
-  why:'The Standard with a Zombie loose in it. You have to share, and sharing can infect you.',
-  tip:'New zombies infect others too. Play The Standard first.'},
- {id:'bipolar',name:'Bipolar',shown:'Power Trip',stars:4,min:12,max:20,src:RULEBOOK,...PB,pairs:['Criminal','Enforcer','Psychologist','Dealer'],grey:['Nuclear Tyrant','Hot Potato'],
-  why:'Forced shares, card swaps and a Tyrant who can beat everybody.',
-  tip:'The Tyrant can’t refuse a share. Find them early. The rulebook calls this set “Bipolar”.'},
- {id:'antitrust',name:'Antitrust',stars:4,min:13,max:22,src:RULEBOOK,...PB,pairs:['Criminal','Immunologist','Ambassador','Spy','Coy Boy'],grey:['Hot Potato'],
-  why:'Nothing you see is safe to believe, and Ambassadors carry news between rooms.',
-  tip:'Ambassadors announce themselves as soon as the cards are dealt.'},
- {id:'bashful',name:'Bashful Bash',stars:4,min:16,max:26,src:RULEBOOK,...PB,pairs:['Shy Guy','Coy Boy','Spy','Negotiator','Criminal','Thug','Psychologist'],
-  why:'Almost everyone has a limit on what they can show, so bluffing wins it.',
-  tip:'The rulebook says 14 or more, but the full list is 16 cards. For 14, drop the Thugs.'},
- {id:'coldwar',name:'Cold War',stars:5,min:15,max:26,src:RULEBOOK,blue:['President','Capitalist'],red:['Bomber','Socialist'],pairs:['Agent','Negotiator','Coy Boy','Spy'],grey:['MI6'],
-  why:'Players switch teams mid-game, and Agents can force anyone to share.',
-  tip:'Keep spare Blue Team and Red Team cards handy for the swaps.'},
- {id:'coverup',name:'The Cover-up',stars:5,min:16,max:30,src:RULEBOOK,blue:['President','Doctor'],red:['Bomber','Engineer'],pairs:['Coy Boy','Enforcer','Immunologist','Mayor','Spy','Usurper'],
-  why:'A fight over who leads each room. The best choice for a big, experienced group.',
-  tip:'Expect the leader to change a lot. Keep votes quick and loud.'},
+ {id:'infection',name:'Arbitrary Infection',stars:4,min:11,max:20,printed:11,bury:1,src:'Rulebook p. 25',blue:['President','Doctor','President’s Daughter','Nurse'],red:['Bomber','Engineer','Martyr','Tinkerer'],grey:['Agoraphobe'],green:['Zombie'],
+  why:'The Standard with a Zombie loose in it. You have to share, and sharing can infect you.',tip:'You must bury a card. Play The Standard first.'},
+ {id:'bipolar',name:'Bipolar',stars:4,min:12,max:20,printed:12,noTeam:1,src:'Rulebook p. 23',...PB,pairs:['Criminal','Enforcer','Psychologist','Dealer'],grey:['Nuclear Tyrant','Hot Potato'],
+  why:'Forced shares, card swaps and a Tyrant who can beat everybody.',tip:'The Tyrant can’t refuse a share. Find them early.'},
+ {id:'antitrust',name:'Antitrust',stars:4,min:13,max:22,printed:13,src:'Rulebook p. 23',...PB,pairs:['Criminal','Immunologist','Ambassador','Spy','Coy Boy'],grey:['Hot Potato'],
+  why:'Nothing you see is safe to believe, and Ambassadors carry news between rooms.',tip:'Ambassadors announce themselves as soon as the cards are dealt.'},
+ {id:'bashful',name:'Bashful Bash',stars:4,min:16,max:26,printed:14,src:'Rulebook p. 24',...PB,pairs:['Shy Guy','Coy Boy','Spy','Negotiator','Criminal','Thug','Psychologist'],
+  why:'Almost everyone has a limit on what they can show, so bluffing wins it.',tip:'The rulebook prints “at least 14”, but its own list is 16 cards, so this starts at 16.'},
+ {id:'coldwar',name:'Cold War',stars:5,min:15,max:26,printed:15,src:'Rulebook p. 24',blue:['President','Capitalist'],red:['Bomber','Socialist'],pairs:['Agent','Negotiator','Coy Boy','Spy'],grey:['MI6'],
+  why:'Players switch teams mid-game, and Agents can force anyone to share.',tip:'Keep spare Blue Team and Red Team cards handy for the swaps.'},
+ {id:'coverup',name:'The Cover-up',stars:5,min:16,max:30,printed:16,noTeam:1,src:'Rulebook p. 25',blue:['President','Doctor'],red:['Bomber','Engineer'],pairs:['Coy Boy','Enforcer','Immunologist','Mayor','Spy','Usurper'],optional:['Medic','Gorgon'],
+  why:'A fight over who leads each room. The best choice for a big, experienced group.',tip:'Medics and Gorgons are optional in the rulebook. They join here at 18 and 20 players.'},
 ];
-SETS.forEach(s=>{if(s.shown)s.name=s.shown});
 
 function buildDeck(s,n){
   const total=n+(s.bury?1:0);
-  const b=[...s.blue],r=[...s.red],g=[...(s.grey||[])];
+  const b=[...s.blue],r=[...s.red],g=[...(s.grey||[])],z=[...(s.green||[])];
   (s.pairs||[]).forEach(p=>{b.push(p);r.push(p)});
-  let left=total-b.length-r.length-g.length;
+  let left=total-b.length-r.length-g.length-z.length;
   if(left<0) return null;
+  (s.optional||[]).forEach(p=>{if(left>=2){b.push(p);r.push(p);left-=2}});
   if(left%2){g.push('Gambler');left--}
-  return {b,r,g,team:left/2,total,bury:!!s.bury};
+  return {b,r,g,z,team:left/2,total,bury:!!s.bury};
 }
-function hostages(n,long){
-  if(!long) return n<=10?[1,1,1]:n<=21?[2,1,1]:[3,2,1];
-  return n<=13?[2,2,2,1,1]:n<=17?[3,2,2,1,1]:n<=21?[4,3,2,1,1]:[5,4,3,2,1];
-}
+/* Hostage chart, rulebook p. 9. Columns are the 5, 4, 3, 2 and 1 minute rounds. */
+const CHART=[[10,[null,null,1,1,1]],[13,[2,2,2,1,1]],[17,[3,2,2,1,1]],[21,[4,3,2,1,1]],[30,[5,4,3,2,1]]];
+const roundsFor=(n,r)=>n<=10?3:r;
+const hostages=(n,r)=>CHART.find(c=>n<=c[0])[1].slice(5-roundsFor(n,r));
 function endChecks(s,n){
-  const d=buildDeck(s,n),names=[...new Set([...d.b,...d.r,...d.g])];
+  const d=buildDeck(s,n),names=[...new Set([...d.b,...d.r,...d.g,...d.z])];
   const list=names.map(x=>ROLES[x]).filter(x=>x.e);
-  return {first:list.filter(x=>x.first).map(x=>x.e),rest:list.filter(x=>!x.first).map(x=>x.e)};
+  return {first:list.filter(x=>x.first).map(x=>x.e),rest:list.filter(x=>!x.first).map(x=>x.e),doctor:names.includes('Doctor')};
 }
 if(typeof module!=='undefined') module.exports={ROLES,SETS,buildDeck,hostages,endChecks};
 
 </script>
 <script>
 const $=q=>document.querySelector(q), KEY='tworooms-v1';
-const S={n:10,long:0,set:'first',lvl:'all',open:null,sound:1,game:null};
+const S={n:10,r:3,band:"mine",set:'first',lvl:'all',open:null,sound:1,game:null};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const q=new URLSearchParams(location.search);
-if(q.has('p')&&!S.game){S.n=+q.get('p');S.long=+q.get('r')===5?1:0;S.set=q.get('s')}
+if(q.has('p')&&!S.game){S.n=+q.get('p');S.r=+q.get('r');S.set=q.get('s')}
+if(S.game&&!S.game.r)S.game.r=S.game.long?5:3;
+if(S.long)S.r=5;
+delete S.long;
+if(![3,4,5].includes(S.r))S.r=3;
 S.n=Math.min(30,Math.max(6,Math.round(S.n)||10));
 const cur=()=>SETS.find(s=>s.id===S.set);
 if(!cur())S.set='first';
@@ -274,54 +286,71 @@ const tier=s=>s.stars<=2?'basic':s.stars===3?'medium':'advanced';
 const fits=s=>S.n>=s.min&&S.n<=s.max;
 const rng=s=>s.min===s.max?`Exactly ${s.min} players`:`${s.min} to ${s.max} players`;
 const pl=(k,w)=>k+' '+w+(k===1?'':'s');
-const isLong=()=>S.long&&S.n>10;
+const rounds=()=>roundsFor(S.n,S.r);
+const BANDS=[['mine'],['6-10',6,10],['11-13',11,13],['14-17',14,17],['18-21',18,21],['22-30',22,30],['any',6,30]];
+if(!BANDS.some(b=>b[0]===S.band))S.band='mine';
+const inBand=s=>{const b=BANDS.find(b=>b[0]===S.band);return S.band==='mine'?fits(s):s.min<=b[2]&&s.max>=b[1]};
+const at=s=>Math.min(s.max,Math.max(s.min,S.n));
 
 /* ---------- setup ---------- */
-function deckHTML(s){
-  const d=buildDeck(s,S.n),chip=(x,c)=>`<li class="${c}">${x}</li>`;
-  const t=d.team?[`${d.team} × Blue Team`,`${d.team} × Red Team`]:[];
-  const names=[...new Set([...d.b,...d.r,...d.g])];
-  return `<p><b>${d.total} cards for ${S.n} players</b>${d.bury?'. One goes face down, out of play.':''}</p>
-  <ul class="deck">${d.b.map(x=>chip(x,'b')).join('')}${t[0]?chip(t[0],'b'):''}</ul>
-  <ul class="deck">${d.r.map(x=>chip(x,'r')).join('')}${t[1]?chip(t[1],'r'):''}</ul>
-  ${d.g.length?`<ul class="deck">${d.g.map(x=>chip(x,'g')).join('')}</ul>`:''}
-  <p>${s.tip}</p>
-  <dl>${names.map(x=>`<div><dt class="t${ROLES[x].t||''}">${x}</dt><dd>${ROLES[x].d}</dd></div>`).join('')}</dl>`;
+function cardsHTML(s,n){
+  const d=buildDeck(s,n),L=(c,t,a,k=0)=>a.length?`<p><b class="k ${c}">${t} ${a.length+k}</b> ${a.join(', ')}</p>`:'';
+  const T=x=>d.team?[`${d.team}&nbsp;×&nbsp;${x} Team`]:[],k=d.team?d.team-1:0;
+  return `<div class="cards">${L('b','Blue',[...d.b,...T('Blue')],k)}${L('r','Red',[...d.r,...T('Red')],k)}${L('g','Grey',d.g)}${L('z','Green',d.z)}</div>`;
+}
+function countsHTML(s){
+  if(s.min===s.max)return '';
+  let rows='';
+  for(let n=s.min;n<=s.max;n++){const d=buildDeck(s,n),x=[...(s.optional||[]).filter(o=>d.b.includes(o)).map(o=>`2 × ${o}`),...(d.g.includes('Gambler')?['Gambler']:[])];
+    rows+=`<tr${n===S.n?' class="now"':''}><th scope="row">${n}</th><td>${d.team}</td><td>${d.team}</td><td>${x.join(', ')||'None'}</td><td>${d.total}</td></tr>`}
+  const d0=buildDeck(s,s.min),base=[...new Set([...d0.b,...d0.r,...d0.g,...d0.z])].filter(x=>x!=='Gambler').map(x=>(s.pairs||[]).includes(x)?`${x}&nbsp;×&nbsp;2`:x);
+  return `<h4>Exact cards at each player count</h4><p>Always use: ${base.join(', ')}. Then add:</p>
+  <table><thead><tr><th scope="col">Players</th><th scope="col">Blue Team</th><th scope="col">Red Team</th><th scope="col">Also add</th><th scope="col">Total cards</th></tr></thead><tbody>${rows}</tbody></table>
+  ${s.noTeam?`<p class="note">The rulebook’s list for this set has no plain team cards. It says “at least ${s.printed}”, so this app uses them to fill extra seats.</p>`:''}`;
+}
+function rolesHTML(s,n){
+  const d=buildDeck(s,n);
+  return `<h4>What each character does</h4><dl>${[...new Set([...d.b,...d.r,...d.g,...d.z])].map(x=>`<div><dt class="t${ROLES[x].t||''}">${x}</dt><dd>${ROLES[x].d}</dd></div>`).join('')}</dl>`;
 }
 function draw(){
   $('#n').textContent=S.n;$('#less').disabled=S.n<=6;$('#more').disabled=S.n>=30;
   const a=Math.ceil(S.n/2);$('#split').textContent=S.n%2?`Start with ${a} in one room and ${S.n-a} in the other`:`Start with ${a} in each room`;
-  document.querySelectorAll('#len button').forEach(b=>{b.setAttribute('aria-pressed',(+b.dataset.v?1:0)===(isLong()?1:0));b.disabled=+b.dataset.v&&S.n<=10});
-  $('#hnote').textContent='Hostages from each room, by round: '+hostages(S.n,isLong()).join(', ')+'.'+(S.n<=10?' Five rounds needs 11 or more players.':'');
+  document.querySelectorAll('#len button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.v===rounds());b.disabled=+b.dataset.v>3&&S.n<=10});
+  $('#hnote').textContent='Hostages from each room, by round: '+hostages(S.n,S.r).join(', ')+'.'+(S.n<=10?' With 10 or fewer players the rulebook allows only 3 rounds, and no color sharing.':'');
   document.querySelectorAll('#lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.lvl));
-  const list=SETS.filter(s=>S.lvl==='all'||tier(s)===S.lvl);
-  const ok=list.filter(fits),no=list.filter(s=>!fits(s));
-  $('#fit').textContent=ok.length?`${pl(ok.length,'set')} suit${ok.length===1?'s':''} ${S.n} players.`:`Nothing at this level suits ${S.n} players. Try another level.`;
-  $('#sets').innerHTML=[...ok,...no].map(s=>{
-    const f=fits(s),o=S.open===s.id;
-    return `<li class="${f?'':'off'} ${s.id===S.set&&f?'pick':''}"><button class="row" data-id="${s.id}" aria-expanded="${o}">
-    <h3>${s.name}</h3><span class="stars" role="img" aria-label="Difficulty ${s.stars} out of 5">${'★'.repeat(s.stars)}<i>${'★'.repeat(5-s.stars)}</i></span>
+  $('#bands').innerHTML=BANDS.map(b=>`<button data-b="${b[0]}" aria-pressed="${b[0]===S.band}">${b[0]==='mine'?`My group (${S.n})`:b[0]==='any'?'Any size':b[1]+' to '+b[2]}</button>`).join('');
+  const list=SETS.filter(s=>(S.lvl==='all'||tier(s)===S.lvl)&&inBand(s)),bn=BANDS.find(b=>b[0]===S.band);
+  const who=S.band==='mine'?`${S.n} players`:S.band==='any'?'groups of any size':`groups of ${bn[1]} to ${bn[2]}`;
+  $('#fit').textContent=list.length?`${pl(list.length,'set')} for ${who}.`:`No ${S.lvl} sets for ${who}. Try another level or player range.`;
+  const item=s=>{
+    const f=fits(s),o=S.open===s.id,n=at(s);
+    return `<li class="${s.id===S.set&&f?'pick':''}"><button class="row" data-id="${s.id}" aria-expanded="${o}">
+    <span class="nm">${s.name}</span><span class="stars" role="img" aria-label="Difficulty ${s.stars} out of 5">${'★'.repeat(s.stars)}<i>${'★'.repeat(5-s.stars)}</i></span>
     <span class="rng">${rng(s)}</span><span class="rng">${s.src}</span></button>
-    ${o?`<div class="body"><p>${s.why}</p>${f?deckHTML(s):`<p>${s.tip}</p><p><b>Needs ${s.min===s.max?'exactly '+s.min:s.min+' to '+s.max} players.</b> You have ${S.n}.</p><button class="btn" data-fix="${s.id}">Change to ${S.n<s.min?s.min:s.max} players</button>`}</div>`:''}</li>`}).join('');
+    <p class="for"><b>${buildDeck(s,n).total} cards for ${n} players</b>${s.bury?', with one buried face down':''}</p>${cardsHTML(s,n)}
+    <div class="acts">${f?(s.id===S.set?'<span class="on">✓ Picked</span>':`<button class="btn sm" data-use="${s.id}">Use this set</button>`):`<button class="btn sm" data-fix="${s.id}">Change to ${n} players</button>`}<button class="link" data-more="${s.id}">${o?'Hide details':'Roles and other player counts'}</button></div>
+    ${o?`<div class="body"><p>${s.why}${s.tip?' '+s.tip:''}</p>${countsHTML(s)}${rolesHTML(s,n)}</div>`:''}</li>`};
+  $('#sets').innerHTML=[['basic','Basic'],['medium','Medium'],['advanced','Advanced']].map(([k,t])=>{const a=list.filter(s=>tier(s)===k);
+    return a.length?`<section><h3 class="cat">${t}</h3><ul class="sets">${a.map(item).join('')}</ul></section>`:''}).join('');
   const c=cur(),f=fits(c);
-  $('#sum').innerHTML=f?`<b>${c.name}</b><br>${S.n} players, ${isLong()?5:3} rounds`:`<b>Pick a character set</b><br>${c.name} doesn’t suit ${S.n}`;
+  $('#sum').innerHTML=f?`<b>${c.name}</b><br>${S.n} players, ${rounds()} rounds`:`<b>Pick a character set</b><br>${c.name} doesn’t suit ${S.n}`;
   $('#go').disabled=!f;$('#go').style.opacity=f?1:.45;
   save();
 }
 $('#less').onclick=()=>{S.n=Math.max(6,S.n-1);draw()};
 $('#more').onclick=()=>{S.n=Math.min(30,S.n+1);draw()};
-$('#len').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.long=+b.dataset.v;draw()}};
+$('#len').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.r=+b.dataset.v;draw()}};
 $('#lvl').onclick=e=>{const b=e.target.closest('button');if(b){S.lvl=b.dataset.v;draw()}};
+$('#bands').onclick=e=>{const b=e.target.closest('button');if(b){S.band=b.dataset.b;draw();$(`[data-b="${S.band}"]`).focus()}};
 $('#sets').onclick=e=>{
-  const fx=e.target.closest('[data-fix]');
-  if(fx){const s=SETS.find(x=>x.id===fx.dataset.fix);S.n=S.n<s.min?s.min:s.max;S.set=s.id;draw();$(`[data-id="${s.id}"]`).scrollIntoView({block:'center'});return}
-  const b=e.target.closest('.row');if(!b)return;const id=b.dataset.id,s=SETS.find(x=>x.id===id);
-  S.open=S.open===id?null:id;if(S.open&&fits(s))S.set=id;
-  const y=b.getBoundingClientRect().top;draw();
-  const nb=$(`[data-id="${id}"]`);scrollBy(0,nb.getBoundingClientRect().top-y);nb.focus({preventScroll:true});
+  const b=e.target.closest('button');if(!b)return;
+  const D=b.dataset,id=D.id||D.more||D.use||D.fix,s=SETS.find(x=>x.id===id),row=()=>$(`[data-id="${id}"]`),y=row().getBoundingClientRect().top;
+  if(D.fix){S.n=at(s);S.set=id}else if(D.use)S.set=id;else S.open=S.open===id?null:id;
+  draw();scrollBy(0,row().getBoundingClientRect().top-y);
+  (D.more?$(`[data-more="${id}"]`):row()).focus({preventScroll:true});
 };
 $('#share').onclick=async()=>{
-  const u=location.origin+location.pathname+`?p=${S.n}&r=${isLong()?5:3}&s=${S.set}`,b=$('#share');
+  const u=location.origin+location.pathname+`?p=${S.n}&r=${rounds()}&s=${S.set}`,b=$('#share');
   try{ if(navigator.share) await navigator.share({title:'Two Rooms and a Boom timer',url:u});
     else{await navigator.clipboard.writeText(u);b.textContent='Link copied'} }
   catch(e){ if(e.name!=='AbortError') prompt('Copy this link',u) }
@@ -347,7 +376,7 @@ function boomSound(){
 
 /* ---------- game ----------
    phase: deal > ready > run/pause > swap > ... > reveal > boom */
-const G=()=>S.game, durs=()=>G().long?[5,4,3,2,1]:[3,2,1];
+const G=()=>S.game, durs=()=>[5,4,3,2,1].slice(5-G().r);
 const total=()=>durs()[G().i]*60000;
 const left=()=>G().phase==='run'?Math.max(0,G().end-Date.now()):G().left;
 function phase(p,x={}){Object.assign(S.game,{phase:p},x);save();render()}
@@ -357,7 +386,7 @@ const btn=(id,t,c='')=>`<button class="btn ${c}" data-a="${id}">${t}</button>`;
 let shownSec=-1;
 function render(){
   const g=S.game;$('#setup').hidden=!!g;$('#game').hidden=!g;if(!g)return;
-  const s=SETS.find(x=>x.id===g.set),h=hostages(g.n,g.long)[g.i],N=durs().length,last=g.i===N-1;
+  const s=SETS.find(x=>x.id===g.set),h=hostages(g.n,g.r)[g.i],N=durs().length,last=g.i===N-1;
   $('#rnd').textContent=['deal','reveal','boom'].includes(g.phase)?s.name:`Round ${g.i+1} of ${N}`;
   $('#snd').textContent=S.sound?'Sound on':'Sound off';$('#snd').setAttribute('aria-pressed',!!S.sound);
   $('#game').className=g.phase==='boom'?'boom':'';shownSec=-1;
@@ -368,6 +397,7 @@ function render(){
     M.innerHTML=`<div class="panel"><div class="big" style="font-size:52px;margin-bottom:14px">Deal the cards</div><ol class="steps">
      <li>Split up: ${sl}.</li><li>Shuffle ${d.total} cards${d.bury?', then put one aside face down without looking':''}.</li><li>Deal one to each player.</li>
      ${d.b.includes('Ambassador')?'<li>Ambassadors announce themselves and turn their cards face up.</li>':''}
+     ${(g.n<=10&&!s.colorOK)||s.tip.startsWith(NOCOLOR)?'<li>No color sharing or color reveals this game.</li>':''}
      <li>Start the round in both rooms together. Then each room picks a leader.</li></ol></div>`;
     C.innerHTML=btn('ready','Cards are dealt','gold main');
   } else if(g.phase==='ready'||g.phase==='run'||g.phase==='pause'){
@@ -388,9 +418,9 @@ function render(){
     M.innerHTML=`<div class="big">Ready?</div><p>Stay with your final room. Keep your cards hidden.</p>${e.length?`<div class="panel"><ul class="steps">${e.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}`;
     C.innerHTML=btn('boom','Reveal and boom','gold main');
   } else {
-    setWall(0);const e=endChecks(s,g.n).rest,bury=buildDeck(s,g.n).bury;
+    setWall(0);const {rest:e,doctor}=endChecks(s,g.n),bury=buildDeck(s,g.n).bury;
     M.innerHTML=`<div class="big">Boom!</div><p class="swap">President and Bomber, show your cards.</p><div class="panel"><ul class="steps">
-     <li><b>Same room:</b> Red wins.</li><li><b>Different rooms:</b> Blue wins.</li>${bury?'<li>Turn over the hidden card. If it’s a key role, its backup takes over.</li>':''}${e.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+     ${bury?'<li>Turn over the buried card. If it’s a key role, its backup takes over.</li>':''}${doctor?'<li><b>Same room:</b> Red wins if the Bomber card shared with the Engineer. If not, Blue wins if the President card shared with the Doctor.</li><li><b>Different rooms:</b> Blue wins if the President card shared with the Doctor. If not, Red wins if the Bomber card shared with the Engineer.</li><li><b>Neither pair shared:</b> nobody wins.</li>':'<li><b>Same room:</b> Red wins.</li><li><b>Different rooms:</b> Blue wins.</li>'}${e.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
     C.innerHTML=btn('again','Play again','gold main')+btn('home','Change setup');
   }
   $('#game').scrollTop=0;
@@ -422,7 +452,7 @@ const act={
   home(){S.game=null;save();if(lock)lock.release().catch(()=>{});render();draw();scrollTo(0,0)}
 };
 $('#ctl').onclick=e=>{const b=e.target.closest('[data-a]');if(b)act[b.dataset.a]()};
-$('#go').onclick=()=>{wake();S.game={n:S.n,long:isLong()?1:0,set:S.set,i:0,left:0,phase:'deal'};save();render()};
+$('#go').onclick=()=>{wake();S.game={n:S.n,r:rounds(),set:S.set,i:0,left:0,phase:'deal'};save();render()};
 $('#snd').onclick=()=>{S.sound=S.sound?0:1;wake();save();$('#snd').textContent=S.sound?'Sound on':'Sound off';$('#snd').setAttribute('aria-pressed',!!S.sound)};
 $('#quit').onclick=()=>$('#dlg').showModal();
 $('#stay').onclick=()=>$('#dlg').close();

@@ -3,8 +3,8 @@
 const ROLES = {
   President:{t:'b',d:'Blue wins if the President ends the game away from the Bomber.'},
   Bomber:{t:'r',d:'Red wins if the Bomber ends the game in the President’s room.'},
-  Doctor:{t:'b',d:'The President must card share with the Doctor, or Blue loses.',e:'Did the President card share with the Doctor? If not, Blue loses.'},
-  Engineer:{t:'r',d:'The Bomber must card share with the Engineer, or Red loses.',e:'Did the Bomber card share with the Engineer? If not, the bomb never goes off and Red loses.'},
+  Doctor:{t:'b',d:'The President must card share with the Doctor, or Blue can’t win.'},
+  Engineer:{t:'r',d:'The Bomber must card share with the Engineer, or Red can’t win.'},
   Nurse:{t:'b',d:'Stands in for the Doctor if the Doctor is the buried card.'},
   Tinkerer:{t:'r',d:'Stands in for the Engineer if the Engineer is the buried card.'},
   "President’s Daughter":{t:'b',d:'Becomes the President if the President is the buried card.'},
@@ -26,7 +26,9 @@ const ROLES = {
   Enforcer:{d:'Once per round, forces two other players to card share with each other.'},
   Agent:{d:'Once per round, forces one player to card share with them.'},
   Mayor:{d:'Reveals publicly to have their leader vote count twice.'},
-  Usurper:{d:'Once per game, reveals publicly to become the leader on the spot.'},
+  Usurper:{d:'Once per game, reveals publicly to become the leader on the spot. Not in the last round.'},
+  Medic:{d:'Card share with a Medic and you lose every condition you’ve picked up.'},
+  Gorgon:{d:'Card share with a Gorgon and you become stoned: you can’t vote for a leader.'},
   Capitalist:{t:'b',d:'Anyone who card shares with them swaps their card for a Blue Team card.'},
   Socialist:{t:'r',d:'Anyone who card shares with them swaps their card for a Red Team card.'},
   Gambler:{t:'g',d:'Before the big reveal, guesses which team won. Wins if right.',e:'Gambler: before anyone reveals, say who you think won.',first:1},
@@ -41,86 +43,74 @@ const ROLES = {
   Moby:{t:'g',d:'Wins if Ahab ends with the Bomber and Moby doesn’t.'},
   Wife:{t:'g',d:'Wins if she ends with the President and the Mistress doesn’t.',e:'Wife wins if she’s with the President and the Mistress isn’t. Flip it for the Mistress.'},
   Mistress:{t:'g',d:'Wins if she ends with the President and the Wife doesn’t.'},
-  Cupid:{t:'b',d:'Once per game, makes two players fall in love. They must end in the same room.',e:'Cupid’s couple must be in the same room, or they both lose.'},
-  Eris:{t:'r',d:'Once per game, makes two players hate each other. They must end in different rooms.',e:'Eris’s pair must be in different rooms, or they both lose.'},
+  Cupid:{t:'r',d:'Once per game, makes two players fall in love. They must end in the same room.',e:'Cupid’s couple must be in the same room, or they both lose.'},
+  Eris:{t:'b',d:'Once per game, makes two players hate each other. They must end in different rooms.',e:'Eris’s pair must be in different rooms, or they both lose.'},
   MI6:{t:'g',d:'Wins by card sharing with both the President and the Bomber.',e:'MI6 wins if they card shared with both the President and the Bomber.'},
   "Hot Potato":{t:'g',d:'Swaps cards with anyone who shares with them. Whoever holds it at the end loses.',e:'Whoever holds the Hot Potato loses.'},
   "Nuclear Tyrant":{t:'g',d:'Wins alone if neither the President nor the Bomber card shares with them.',e:'Nuclear Tyrant wins alone unless the President or the Bomber card shared with them.'},
   Agoraphobe:{t:'g',d:'Wins by never leaving their first room.',e:'Agoraphobe wins if they never changed rooms.'},
-  Zombie:{t:'g',d:'Card share with a Zombie and you join Team Zombie.',e:'Zombies win if every living player is a zombie.'},
+  Zombie:{t:'z',d:'Card share or color share with a Zombie and you join Team Zombie.',e:'Zombies win if every living player is a zombie.'},
 };
 const PB={blue:['President'],red:['Bomber']};
-const RULEBOOK='Rulebook', FAN='Fan teaching order';
+const NOCOLOR='No color sharing in this set, whatever your group size.';
+/* page: page of the version 4.0 rulebook where the list is printed.
+   printed: minimum players as printed (6 is the rulebook's default for tutorial sets).
+   optional: pairs the rulebook marks optional, added when there are enough players.
+   noTeam: the printed list has no Blue Team or Red Team cards. */
 const SETS=[
- {id:'first',name:'First Boom',stars:1,min:6,max:17,src:RULEBOOK,...PB,
-  why:'The game in its simplest form. Start here if anyone is new.',
-  tip:'With 10 or fewer players, skip color sharing. It gives too much away.'},
- {id:'doctor',name:'Fun with Card Sharing',stars:2,min:8,max:18,src:RULEBOOK,blue:['President','Doctor'],red:['Bomber','Engineer'],
-  why:'Gives the President and the Bomber someone to find, so nobody can just hide.',
-  tip:'Both teams can lose. Remind everyone before you start.'},
- {id:'shy',name:'Doctors and Shy Guys',stars:2,min:10,max:20,src:FAN,blue:['President','Doctor'],red:['Bomber','Engineer'],pairs:['Shy Guy'],
-  why:'Adds one easy rule: some people can’t show you their card. Talking matters more.',
-  tip:'“I’m a Shy Guy” is also a great lie.'},
- {id:'color',name:'Fun with Color Sharing',stars:2,min:11,max:20,src:RULEBOOK,...PB,pairs:['Coy Boy','Spy'],
-  why:'Teaches color sharing, then makes you doubt it. Spies show the wrong color.',
-  tip:'Check that both Spies understand which team they’re really on.'},
- {id:'standard',name:'The Standard',stars:2,min:7,max:20,bury:1,src:RULEBOOK,blue:['President','Doctor','President’s Daughter','Nurse'],red:['Bomber','Engineer','Martyr','Tinkerer'],
-  why:'The rulebook’s everyday set. One card stays hidden, and backups cover the key roles.',
-  tip:'Take one card at random and put it aside without looking.'},
+ {id:'first',name:'The Basic Game',stars:1,min:6,max:17,printed:6,src:'Rulebook, basic game',...PB,
+  why:'The game in its simplest form. Start here if anyone is new.',tip:''},
+ {id:'cardshare',name:'My First Card Share',stars:2,min:6,max:18,printed:6,src:'Rulebook p. 13',...PB,pairs:['Negotiator'],
+  why:'Teaches card sharing: two players show each other their full cards at the same time.',tip:NOCOLOR},
+ {id:'doctor',name:'Fun with Card Sharing',stars:2,min:6,max:18,printed:6,src:'Rulebook p. 14',blue:['President','Doctor'],red:['Bomber','Engineer'],
+  why:'Gives the President and the Bomber someone to find, so nobody can just hide.',tip:NOCOLOR+' Both teams can lose, so say that before you start.'},
+ {id:'color',name:'Fun with Color Sharing',stars:2,min:6,max:20,printed:6,src:'Rulebook p. 15',...PB,pairs:['Coy Boy','Spy'],colorOK:1,
+  why:'Teaches color sharing, then makes you doubt it. Spies show the wrong color.',tip:'Color sharing is allowed here even with 10 or fewer players, as practice.'},
+ {id:'standard',name:'The Standard',stars:2,min:7,max:20,printed:7,bury:1,src:'Rulebook p. 22',blue:['President','Doctor','President’s Daughter','Nurse'],red:['Bomber','Engineer','Martyr','Tinkerer'],
+  why:'The rulebook’s everyday set. One card stays hidden, and backups cover the key roles.',tip:'Burying a card is the rulebook’s suggestion. This list includes it.'},
 
- {id:'lovehate',name:'Love and Hate for Six',stars:3,min:6,max:6,src:RULEBOOK,...PB,grey:['Ahab','Moby','Wife','Mistress'],
-  why:'Made for exactly six. Everyone has a rival and there are no filler roles.',
-  tip:'Read all six goals aloud before you deal.'},
- {id:'sudden',name:'Sudden Death',stars:3,min:6,max:14,src:RULEBOOK,blue:['President','Doctor','Tuesday Knight'],red:['Bomber','Engineer','Dr. Boom'],
-  why:'The wrong card share ends the game on the spot. Great for small, bold groups.',
-  tip:'Games can end in a minute, so plan to play a few.'},
- {id:'grey',name:'Grey-duation',stars:3,min:9,max:17,src:RULEBOOK,...PB,grey:['Sniper','Target','Decoy','Intern','Victim'],
-  why:'Introduces grey roles: players with their own goals who aren’t on either team.',
-  tip:'The Sniper takes their shot before anyone reveals.'},
- {id:'second',name:'The Second Game',stars:3,min:10,max:22,src:FAN,blue:['President','Doctor'],red:['Bomber','Engineer'],pairs:['Shy Guy','Criminal','Psychologist'],
-  why:'The next step after Doctors and Shy Guys. Sharing can now silence you, and someone can cure it.',
-  tip:'If you card share with a Criminal, you’re shy from then on.'},
- {id:'valentine',name:'Valentine’s Day',stars:3,min:12,max:18,src:RULEBOOK,blue:['President','Cupid'],red:['Bomber','Eris'],grey:['Ahab','Moby','Wife','Mistress','Rival','Intern','Survivor','Victim'],
-  why:'Couples, rivals and grudges. Each goal is easy, but together they pull the rooms apart.',
-  tip:'Most of these players don’t care who wins. Make deals.'},
+ {id:'lovehate',name:'6 Player Game of Love & Hate',stars:3,min:6,max:6,printed:6,src:'Rulebook p. 21',...PB,grey:['Ahab','Moby','Wife','Mistress'],
+  why:'Made for exactly six. Everyone has a rival and there are no filler roles.',tip:'Read all six goals aloud before you deal.'},
+ {id:'sudden',name:'Sudden Death Card Sharing',stars:3,min:6,max:14,printed:6,src:'Rulebook p. 14',blue:['President','Doctor','Tuesday Knight'],red:['Bomber','Engineer','Dr. Boom'],
+  why:'The wrong card share ends the game on the spot. Great for small, bold groups.',tip:NOCOLOR+' With six players, this is also the “6 Player Instant Death” set on page 21.'},
+ {id:'grey',name:'Grey-duation',stars:3,min:7,max:17,printed:7,src:'Rulebook p. 17',...PB,grey:['Sniper','Target','Decoy','Victim','Intern'],
+  why:'Introduces grey roles: players with their own goals who aren’t on either team.',tip:'Never bury the Sniper, Target or Decoy. They need each other.'},
+ {id:'second',name:'The Second Game',stars:3,min:10,max:22,src:'Not in the rulebook',blue:['President','Doctor'],red:['Bomber','Engineer'],pairs:['Shy Guy','Criminal','Psychologist'],
+  why:'A BoardGameGeek host’s follow-up for new groups. Sharing can silence you, and someone can cure it.',tip:'If you card share with a Criminal, you’re shy from then on.'},
+ {id:'valentine',name:'Valentine’s Day',stars:3,min:12,max:18,printed:12,src:'Rulebook p. 23',blue:['President','Eris'],red:['Bomber','Cupid'],grey:['Ahab','Moby','Wife','Mistress','Rival','Intern','Survivor','Victim'],
+  why:'Couples, rivals and grudges. Each goal is easy, but together they pull the rooms apart.',tip:'Most of these players don’t care who wins. Make deals.'},
 
- {id:'infection',name:'Arbitrary Infection',stars:4,min:11,max:20,bury:1,src:RULEBOOK,blue:['President','Doctor','President’s Daughter','Nurse'],red:['Bomber','Engineer','Martyr','Tinkerer'],grey:['Agoraphobe','Zombie'],
-  why:'The Standard with a Zombie loose in it. You have to share, and sharing can infect you.',
-  tip:'New zombies infect others too. Play The Standard first.'},
- {id:'bipolar',name:'Bipolar',shown:'Power Trip',stars:4,min:12,max:20,src:RULEBOOK,...PB,pairs:['Criminal','Enforcer','Psychologist','Dealer'],grey:['Nuclear Tyrant','Hot Potato'],
-  why:'Forced shares, card swaps and a Tyrant who can beat everybody.',
-  tip:'The Tyrant can’t refuse a share. Find them early. The rulebook calls this set “Bipolar”.'},
- {id:'antitrust',name:'Antitrust',stars:4,min:13,max:22,src:RULEBOOK,...PB,pairs:['Criminal','Immunologist','Ambassador','Spy','Coy Boy'],grey:['Hot Potato'],
-  why:'Nothing you see is safe to believe, and Ambassadors carry news between rooms.',
-  tip:'Ambassadors announce themselves as soon as the cards are dealt.'},
- {id:'bashful',name:'Bashful Bash',stars:4,min:16,max:26,src:RULEBOOK,...PB,pairs:['Shy Guy','Coy Boy','Spy','Negotiator','Criminal','Thug','Psychologist'],
-  why:'Almost everyone has a limit on what they can show, so bluffing wins it.',
-  tip:'The rulebook says 14 or more, but the full list is 16 cards. For 14, drop the Thugs.'},
- {id:'coldwar',name:'Cold War',stars:5,min:15,max:26,src:RULEBOOK,blue:['President','Capitalist'],red:['Bomber','Socialist'],pairs:['Agent','Negotiator','Coy Boy','Spy'],grey:['MI6'],
-  why:'Players switch teams mid-game, and Agents can force anyone to share.',
-  tip:'Keep spare Blue Team and Red Team cards handy for the swaps.'},
- {id:'coverup',name:'The Cover-up',stars:5,min:16,max:30,src:RULEBOOK,blue:['President','Doctor'],red:['Bomber','Engineer'],pairs:['Coy Boy','Enforcer','Immunologist','Mayor','Spy','Usurper'],
-  why:'A fight over who leads each room. The best choice for a big, experienced group.',
-  tip:'Expect the leader to change a lot. Keep votes quick and loud.'},
+ {id:'infection',name:'Arbitrary Infection',stars:4,min:11,max:20,printed:11,bury:1,src:'Rulebook p. 25',blue:['President','Doctor','President’s Daughter','Nurse'],red:['Bomber','Engineer','Martyr','Tinkerer'],grey:['Agoraphobe'],green:['Zombie'],
+  why:'The Standard with a Zombie loose in it. You have to share, and sharing can infect you.',tip:'You must bury a card. Play The Standard first.'},
+ {id:'bipolar',name:'Bipolar',stars:4,min:12,max:20,printed:12,noTeam:1,src:'Rulebook p. 23',...PB,pairs:['Criminal','Enforcer','Psychologist','Dealer'],grey:['Nuclear Tyrant','Hot Potato'],
+  why:'Forced shares, card swaps and a Tyrant who can beat everybody.',tip:'The Tyrant can’t refuse a share. Find them early.'},
+ {id:'antitrust',name:'Antitrust',stars:4,min:13,max:22,printed:13,src:'Rulebook p. 23',...PB,pairs:['Criminal','Immunologist','Ambassador','Spy','Coy Boy'],grey:['Hot Potato'],
+  why:'Nothing you see is safe to believe, and Ambassadors carry news between rooms.',tip:'Ambassadors announce themselves as soon as the cards are dealt.'},
+ {id:'bashful',name:'Bashful Bash',stars:4,min:16,max:26,printed:14,src:'Rulebook p. 24',...PB,pairs:['Shy Guy','Coy Boy','Spy','Negotiator','Criminal','Thug','Psychologist'],
+  why:'Almost everyone has a limit on what they can show, so bluffing wins it.',tip:'The rulebook prints “at least 14”, but its own list is 16 cards, so this starts at 16.'},
+ {id:'coldwar',name:'Cold War',stars:5,min:15,max:26,printed:15,src:'Rulebook p. 24',blue:['President','Capitalist'],red:['Bomber','Socialist'],pairs:['Agent','Negotiator','Coy Boy','Spy'],grey:['MI6'],
+  why:'Players switch teams mid-game, and Agents can force anyone to share.',tip:'Keep spare Blue Team and Red Team cards handy for the swaps.'},
+ {id:'coverup',name:'The Cover-up',stars:5,min:16,max:30,printed:16,noTeam:1,src:'Rulebook p. 25',blue:['President','Doctor'],red:['Bomber','Engineer'],pairs:['Coy Boy','Enforcer','Immunologist','Mayor','Spy','Usurper'],optional:['Medic','Gorgon'],
+  why:'A fight over who leads each room. The best choice for a big, experienced group.',tip:'Medics and Gorgons are optional in the rulebook. They join here at 18 and 20 players.'},
 ];
-SETS.forEach(s=>{if(s.shown)s.name=s.shown});
 
 function buildDeck(s,n){
   const total=n+(s.bury?1:0);
-  const b=[...s.blue],r=[...s.red],g=[...(s.grey||[])];
+  const b=[...s.blue],r=[...s.red],g=[...(s.grey||[])],z=[...(s.green||[])];
   (s.pairs||[]).forEach(p=>{b.push(p);r.push(p)});
-  let left=total-b.length-r.length-g.length;
+  let left=total-b.length-r.length-g.length-z.length;
   if(left<0) return null;
+  (s.optional||[]).forEach(p=>{if(left>=2){b.push(p);r.push(p);left-=2}});
   if(left%2){g.push('Gambler');left--}
-  return {b,r,g,team:left/2,total,bury:!!s.bury};
+  return {b,r,g,z,team:left/2,total,bury:!!s.bury};
 }
-function hostages(n,long){
-  if(!long) return n<=10?[1,1,1]:n<=21?[2,1,1]:[3,2,1];
-  return n<=13?[2,2,2,1,1]:n<=17?[3,2,2,1,1]:n<=21?[4,3,2,1,1]:[5,4,3,2,1];
-}
+/* Hostage chart, rulebook p. 9. Columns are the 5, 4, 3, 2 and 1 minute rounds. */
+const CHART=[[10,[null,null,1,1,1]],[13,[2,2,2,1,1]],[17,[3,2,2,1,1]],[21,[4,3,2,1,1]],[30,[5,4,3,2,1]]];
+const roundsFor=(n,r)=>n<=10?3:r;
+const hostages=(n,r)=>CHART.find(c=>n<=c[0])[1].slice(5-roundsFor(n,r));
 function endChecks(s,n){
-  const d=buildDeck(s,n),names=[...new Set([...d.b,...d.r,...d.g])];
+  const d=buildDeck(s,n),names=[...new Set([...d.b,...d.r,...d.g,...d.z])];
   const list=names.map(x=>ROLES[x]).filter(x=>x.e);
-  return {first:list.filter(x=>x.first).map(x=>x.e),rest:list.filter(x=>!x.first).map(x=>x.e)};
+  return {first:list.filter(x=>x.first).map(x=>x.e),rest:list.filter(x=>!x.first).map(x=>x.e),doctor:names.includes('Doctor')};
 }
 if(typeof module!=='undefined') module.exports={ROLES,SETS,buildDeck,hostages,endChecks};
