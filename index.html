@@ -133,6 +133,7 @@ dialog p{overflow-wrap:anywhere}#info{width:min(560px,100vw - 20px);max-width:no
 #info h2{font-size:38px;outline:0}#info h3{font-size:22px;margin:18px 0 6px}#info #ib>ul{padding-left:1.2em;display:grid;gap:6px}#info #ib,#info #ib div{display:block;margin:0}#info #ib dl{display:grid}#info dl{gap:8px}
 .team{margin-bottom:10px}.k.both{background:linear-gradient(90deg,var(--red) 50%,var(--blue) 50%)}.src{margin-top:18px}.src a{font-weight:700}
 .ilist{list-style:none;padding:0;margin-top:12px;border-top:2px solid var(--ink)}.ilist li{border-bottom:1px solid #8d99b0}.ilist button{display:block;width:100%;text-align:left;padding:11px 0}.ilist b{display:block}.ilist span{font-size:15.5px;color:#3d475c;line-height:1.3;display:block}
+.link.in{display:inline;min-height:0;padding:3px 0;color:var(--blue);font-weight:700}
 .sml{font-size:15.5px;margin-right:12px}dt .link{font-weight:700;min-height:36px}
 dialog .alt{background:#cfd8e8;color:var(--ink)}
 </style>
@@ -478,7 +479,7 @@ const INFO={
  Leprechaun:{p:27,m:['If you’ve already been the Leprechaun, say so. You can’t take the card again.',...SWAP],g:'Bigger groups.',x:'Clashes with characters who can’t refuse a share, such as the Nuclear Tyrant.'},
  'Nuclear Tyrant':{p:33,m:['Starts foolish, so you can’t refuse an offer to card share.',SHY,'If you win, everyone else loses.'],g:'MI6.',x:'Clashes with card swappers like the Hot Potato and Leprechaun.'},
  Agoraphobe:{p:1,m:['It doesn’t matter who sends you. If you change rooms at all, you lose.']},
- Zombie:{p:51,m:['Team Zombie wins if everyone still alive at the end is a zombie.','New zombies keep their card and powers, but only the zombie goal counts now.','New zombies infect others too, so quietly tell people when you share with them.'],g:'Doctor and Engineer.',x:'Clashes with the Medic, Hot Potato, Ambassador and Immunologist, and with cards that stay face up.'},
+ Zombie:{p:51,m:['Team Zombie wins if everyone still alive at the end is a zombie.','New zombies keep their card and powers, but only the zombie goal counts now.','New zombies infect others too, so quietly tell people when you share with them.'],g:'Doctor and Engineer.',x:'Clashes with the Medic, Hot Potato, Ambassador and Immunologist, and with cards that stay face up, like the Usurper and Security.'},
 };
 if(typeof module!=='undefined') module.exports={ROLES,SETS,INFO,ambassadors,ADDONS,clash,addCards,withAdds,buildDeck,roleOf,hostages,endChecks};
 
@@ -580,7 +581,7 @@ function addonsHTML(s){
   const base=getSet(S.set),on=ADDONS.filter(a=>s.adds.includes(a.id)),tab=TABS.some(t=>t[0]===S.addTab)?S.addTab:'linked';
   const row=a=>{
     const i=s.adds.includes(a.id),k=addCards(i?base:s,a).length,c=!i&&k&&clash(s,a),t=i||!k||c?0:withAdds(base,[...s.adds,a.id]).stars;
-    const more=c?`Doesn’t mix well with the ${c} already in this layout.`:t?(t>s.stars?`Raises difficulty to ${t} of 5.`:`Difficulty stays at ${t} of 5.`):'';
+    const more=c?`Doesn’t mix well with the ${link(c)} already in this layout.`:t?(t>s.stars?`Raises difficulty to ${t} of 5.`:`Difficulty stays at ${t} of 5.`):'';
     return `<li><div><b>${a.name}</b><p>${a.d}</p><p>${[...new Set(a.cards.map(c=>c.slice(0,-2)))].map(n=>`<button type="button" class="link sml" data-info="${n}" aria-label="${n} rules">${a.cards.length>1&&a.cards[0].slice(0,-2)!==a.cards[1].slice(0,-2)?n:'Full rules'}</button>`).join(' ')}</p>${more?`<p class="lift">${more}</p>`:''}</div><div class="tg2">${!i&&(!k||c)?`<span class="had">${k?'Not here':'Already in'}</span>`:`<button class="${i?'on2':''}" data-add="${a.id}" aria-pressed="${i}" aria-label="${a.name}, ${pl(k,'card')}">${i?'✓ Added':`Add ${k}`}</button>`}</div></li>`};
   const lift=!on.length?'':s.stars>s.base?`Add-ons raise the difficulty from ${s.base} to ${s.stars} stars.`:'This layout is already 5 stars, and add-ons make it harder still.';
   return `<div class="adds">${on.map(a=>`<button class="chip" data-add="${a.id}" aria-label="Remove ${a.name}">${a.name} <span aria-hidden="true">✕</span></button>`).join('')}
@@ -695,25 +696,29 @@ function infoRows(){
   const s=iset?iset.s:{},t=iq.trim().toLowerCase(),a=infoNames().filter(n=>!t||(n+' '+(roleOf(s,n).d||'')).toLowerCase().includes(t));
   $('#il').innerHTML=a.length?`<ul class="ilist">${a.map(n=>`<li><button data-info="${esc(n)}"><b class="t${roleOf(s,n).t||''}">${esc(n)}</b><span>${esc(roleOf(s,n).d||'')}</span></button></li>`).join('')}</ul>`:'<p class="note">No characters match. Try a shorter word.</p>';
 }
+// Turns character names in the app's own rule text into links to their profiles.
+const NAMES=new RegExp('\\b('+Object.keys(ROLES).sort((a,b)=>b.length-a.length).map(x=>x.replace(/\./g,'\\.')).join('|')+')(s?)(?![A-Za-z])','g');
+const link=(t,self)=>t.replace(NAMES,(m,n,s)=>n===self?m:`<button type="button" class="link in" data-info="${n}">${n}${s}</button>`);
+let trail=[]; // profiles to step back through
 function infoOne(n){
   const s=iset?iset.s:{},r=roleOf(s,n),own=r.own,i=!own&&has(INFO,n)?INFO[n]:null;
-  $('#ih').textContent=n;$('#iback').hidden=false;$('#iback').textContent='All roles';$('#iback').dataset.to='list';
-  $('#ib').innerHTML=`<p class="team"><b class="k ${r.t||'both'}">${TEAM[r.t||'']}</b></p><p>${esc(r.d||'')}</p>${i?`${i.m?`<h3>Finer points</h3><ul>${i.m.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
-  ${i.g?`<h3>Good with</h3><p>${i.g}</p>`:''}${i.x?`<h3>Watch out for</h3><p>${i.x}</p>`:''}
+  $('#ih').textContent=n;const prev=trail[trail.length-1];$('#iback').hidden=false;$('#iback').textContent=prev?'Back to '+prev:'All roles';$('#iback').dataset.to=prev?'prev':'list';
+  $('#ib').innerHTML=`<p class="team"><b class="k ${r.t||'both'}">${TEAM[r.t||'']}</b></p><p>${i?link(r.d,n):esc(r.d||'')}</p>${i?`${i.m?`<h3>Finer points</h3><ul>${i.m.map(x=>`<li>${link(x,n)}</li>`).join('')}</ul>`:''}
+  ${i.g?`<h3>Works well with</h3><p>${link(i.g,n)}</p>`:''}${i.x?`<h3>Watch out for</h3><p>${link(i.x,n)}</p>`:''}
   <p class="src"><a href="${GUIDE}#page=${i.p}" target="_blank" rel="noopener">Read page ${i.p} of the official guide</a></p><p class="note">This is a summary. If your card says something different, follow the card.</p>`:'<p class="note">You added this character yourself.</p>'}`;
 }
 function openInfo(n,ctx){
-  iset=ctx;iq='';iall=!ctx;if(n)infoOne(n);else infoList();
+  iset=ctx;trail=[];iq='';iall=!ctx;if(n)infoOne(n);else infoList();
   if(!$('#info').open)$('#info').showModal();$('#info').scrollTop=0;$('#ih').focus({preventScroll:true});
 }
 const infoCtx=()=>S.game?{s:withAdds(getSet(S.game.set),S.game.add),n:S.game.n}:playable(cur())?{s:cur(),n:S.n}:null;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-info]');if(!b)return;e.preventDefault();
   const n=b.dataset.info;
-  if($('#info').contains(b)){infoOne(n);$('#info').scrollTop=0;$('#ih').focus({preventScroll:true});return}
+  if($('#info').contains(b)){if(b.matches('.in'))trail.push($('#ih').textContent);else trail=[];infoOne(n);$('#info').scrollTop=0;$('#ih').focus({preventScroll:true});return}
   const row=b.closest('#sets li'),l=row&&getSet(row.querySelector('[data-id]').dataset.id);
   openInfo(n,B?null:l?{s:l,n:at(l)}:infoCtx()||{s:cur(),n:cur().min});
 });
-$('#iback').onclick=()=>{const t=$('#iback').dataset.to;if(t==='all')iall=true;if(t==='game')iall=false;infoList();$('#info').scrollTop=0;$('#ih').focus({preventScroll:true})};
+$('#iback').onclick=()=>{const t=$('#iback').dataset.to;if(t==='prev'){infoOne(trail.pop());$('#info').scrollTop=0;$('#ih').focus({preventScroll:true});return}if(t==='all')iall=true;if(t==='game')iall=false;infoList();$('#info').scrollTop=0;$('#ih').focus({preventScroll:true})};
 $('#ix').onclick=()=>$('#info').close();
 $('#info').onclick=e=>{if(e.target===$('#info'))$('#info').close()};
 $('#guide').onclick=()=>openInfo(null,null);

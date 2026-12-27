@@ -266,6 +266,6 @@ const INFO={
  Leprechaun:{p:27,m:['If you’ve already been the Leprechaun, say so. You can’t take the card again.',...SWAP],g:'Bigger groups.',x:'Clashes with characters who can’t refuse a share, such as the Nuclear Tyrant.'},
  'Nuclear Tyrant':{p:33,m:['Starts foolish, so you can’t refuse an offer to card share.',SHY,'If you win, everyone else loses.'],g:'MI6.',x:'Clashes with card swappers like the Hot Potato and Leprechaun.'},
  Agoraphobe:{p:1,m:['It doesn’t matter who sends you. If you change rooms at all, you lose.']},
- Zombie:{p:51,m:['Team Zombie wins if everyone still alive at the end is a zombie.','New zombies keep their card and powers, but only the zombie goal counts now.','New zombies infect others too, so quietly tell people when you share with them.'],g:'Doctor and Engineer.',x:'Clashes with the Medic, Hot Potato, Ambassador and Immunologist, and with cards that stay face up.'},
+ Zombie:{p:51,m:['Team Zombie wins if everyone still alive at the end is a zombie.','New zombies keep their card and powers, but only the zombie goal counts now.','New zombies infect others too, so quietly tell people when you share with them.'],g:'Doctor and Engineer.',x:'Clashes with the Medic, Hot Potato, Ambassador and Immunologist, and with cards that stay face up, like the Usurper and Security.'},
 };
 if(typeof module!=='undefined') module.exports={ROLES,SETS,INFO,ambassadors,ADDONS,clash,addCards,withAdds,buildDeck,roleOf,hostages,endChecks};
