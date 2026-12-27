@@ -75,6 +75,8 @@ dl{display:grid;gap:8px;margin-bottom:14px}dt{font-weight:700}dd{margin:0}
 .btn.gold{background:var(--gold);color:var(--ink)}
 .about{margin-top:34px;font-size:15.5px;color:#3d475c}.about p+p{margin-top:8px}
 .bar{position:fixed;inset:auto 0 0;background:var(--ink);color:#fff;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+/* A phone keyboard pushes the bar up over the page, so it steps aside while someone is typing. */
+@media (pointer:coarse){body:has(#setup input:not([type=checkbox]):focus,#build input:not([type=checkbox]):focus) .bar{visibility:hidden}}
 .bar .wrap{display:flex;align-items:center;gap:14px}
 .bar p{flex:1;line-height:1.2;min-width:0}
 .bar .btn{font-size:19px}
@@ -3085,6 +3087,8 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'
 $('#less').onclick=()=>setN(S.n-1);
 $('#more').onclick=()=>setN(S.n+1);
 $('#n').onfocus=e=>e.target.select();
+// The number pad has no Done key of its own, so scrolling away from the box closes it.
+addEventListener('touchmove',e=>{if(document.activeElement===$('#n')&&e.target!==$('#n'))$('#n').blur()},{passive:true});
 $('#n').oninput=e=>{const v=Math.round(+e.target.value);if(v>=6&&v<=30){S.n=v;draw()}};
 const typed=()=>{const t=$('#n').value,v=Math.round(+t);return t===''||!Number.isFinite(v)?S.n:Math.min(30,Math.max(6,v))};
 // Redrawing here would swallow the tap that caused the blur, so only fix the number shown.
