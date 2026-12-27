@@ -106,34 +106,68 @@ const SETS=[
   why:'A fight over who leads each room. The best choice for a big, experienced group.',tip:'Medics and Gorgons are optional in the rulebook. They join here at 18 and 20 players.'},
 ];
 
-/* Add-ons: small groups of cards that can go into any layout. x: b, r, g or z for the card's side. */
+/* Add-ons: small groups of cards that can go into any layout.
+   g: tab. w: how much harder it makes the game, in stars. Card endings b, r, g, z are the card's side.
+   big: weak with 10 or fewer players. goes/tip: a companion and why. not: characters it clashes with.
+   Clashes, companions and player notes come from the character guide. Weights are this app's own judgment. */
+const TABS=[['linked','Linked'],['goals','Own goals'],['wild','Wild cards'],['roles','Special roles']];
+const EVEN=(a,b)=>`${a} can tilt the game toward one team. Adding ${b} evens it out.`;
 const ADDONS=[
- {id:'romeo',name:'Romeo and Juliet',cards:['Romeo g','Juliet g'],d:'They win by ending up together in the Bomber’s room.',big:1},
- {id:'sniper',name:'Sniper, Target and Decoy',cards:['Sniper g','Target g','Decoy g'],d:'The Sniper takes one shot at the end and hopes it hits the Target.'},
- {id:'butler',name:'Butler and Maid',cards:['Butler g','Maid g'],d:'They win by ending up together in the President’s room.',big:1},
- {id:'ahab',name:'Ahab and Moby',cards:['Ahab g','Moby g'],d:'Each wants the other stuck with the Bomber.',goes:'wife'},
- {id:'wife',name:'Wife and Mistress',cards:['Wife g','Mistress g'],d:'Each wants to be with the President without the other.',goes:'ahab'},
- {id:'intern',name:'Intern and Victim',cards:['Intern g','Victim g'],d:'The Intern chases the President. The Victim chases the Bomber.'},
- {id:'rival',name:'Rival and Survivor',cards:['Rival g','Survivor g'],d:'The Rival avoids the President. The Survivor avoids the Bomber.'},
- {id:'cupid',name:'Cupid and Eris',cards:['Cupid r','Eris b'],d:'One makes two players fall in love. The other makes two players hate each other.'},
- {id:'sudden',name:'Tuesday Knight and Dr. Boom',cards:['Tuesday Knight b','Dr. Boom r'],d:'One wrong card share ends the game on the spot.'},
- {id:'doctor',name:'Doctor and Engineer',cards:['Doctor b','Engineer r'],bury:['Nurse b','Tinkerer r'],d:'The President and the Bomber each have someone they must card share with.'},
- {id:'spies',name:'Two Spies',cards:['Spy b','Spy r'],d:'Each one’s card shows the other team’s color.'},
- {id:'shy',name:'Two Shy Guys',cards:['Shy Guy b','Shy Guy r'],d:'They can’t show anyone their card.'},
- {id:'potato',name:'Hot Potato',cards:['Hot Potato g'],d:'Share with it and you swap cards. Don’t be holding it at the end.'},
- {id:'leprechaun',name:'Leprechaun',cards:['Leprechaun z'],d:'Share with it and you swap cards. You want to be holding it at the end.',not:'Nuclear Tyrant'},
- {id:'mi6',name:'MI6',cards:['MI6 g'],d:'Must card share with both the President and the Bomber.'},
+ {id:'romeo',g:'linked',w:.5,name:'Romeo and Juliet',cards:['Romeo g','Juliet g'],d:'They win by ending up together in the Bomber’s room.',big:1},
+ {id:'sniper',g:'linked',w:1,name:'Sniper, Target and Decoy',cards:['Sniper g','Target g','Decoy g'],d:'The Sniper takes one shot at the end and hopes it hits the Target.'},
+ {id:'butler',g:'linked',w:.5,name:'Butler and Maid',cards:['Butler g','Maid g'],d:'They win by ending up together in the President’s room.',big:1},
+ {id:'ahab',g:'linked',w:.5,name:'Ahab and Moby',cards:['Ahab g','Moby g'],d:'Each wants the other stuck with the Bomber.',goes:'wife',tip:EVEN('Ahab and Moby','the Wife and Mistress')},
+ {id:'wife',g:'linked',w:.5,name:'Wife and Mistress',cards:['Wife g','Mistress g'],d:'Each wants to be with the President without the other.',goes:'ahab',tip:EVEN('The Wife and Mistress','Ahab and Moby')},
+
+ {id:'intern',g:'goals',w:.5,name:'Intern and Victim',cards:['Intern g','Victim g'],d:'The Intern chases the President. The Victim chases the Bomber.'},
+ {id:'rival',g:'goals',w:.5,name:'Rival and Survivor',cards:['Rival g','Survivor g'],d:'The Rival avoids the President. The Survivor avoids the Bomber.'},
+ {id:'mi6',g:'goals',w:.5,name:'MI6',cards:['MI6 g'],d:'Must card share with both the President and the Bomber.'},
+ {id:'agoraphobe',g:'goals',w:.5,name:'Agoraphobe',cards:['Agoraphobe g'],d:'Wins by never leaving their first room.'},
+ {id:'tyrant',g:'goals',w:1,name:'Nuclear Tyrant',cards:['Nuclear Tyrant g'],d:'Beats everyone if the President and the Bomber never card share with them.',not:['Hot Potato','Leprechaun']},
+
+ {id:'cupid',g:'wild',w:1,name:'Cupid and Eris',cards:['Cupid r','Eris b'],d:'One makes two players fall in love. The other makes two players hate each other.'},
+ {id:'sudden',g:'wild',w:1,name:'Tuesday Knight and Dr. Boom',cards:['Tuesday Knight b','Dr. Boom r'],d:'One wrong card share ends the game on the spot.'},
+ {id:'trade',g:'wild',w:1,name:'Capitalist and Socialist',cards:['Capitalist b','Socialist r'],d:'Card share with one and you switch to their team. Keep spare team cards handy.'},
+ {id:'potato',g:'wild',w:1,name:'Hot Potato',cards:['Hot Potato g'],d:'Share with it and you swap cards. Don’t be holding it at the end.',not:['Nuclear Tyrant','Zombie']},
+ {id:'leprechaun',g:'wild',w:1,name:'Leprechaun',cards:['Leprechaun z'],d:'Share with it and you swap cards. You want to be holding it at the end.',not:['Nuclear Tyrant']},
+ {id:'zombie',g:'wild',w:1,name:'Zombie',cards:['Zombie z'],d:'Anyone who shares with a Zombie joins the Zombies.',not:['Ambassador','Immunologist','Medic','Hot Potato']},
+
+ {id:'doctor',g:'roles',w:.5,name:'Doctor and Engineer',cards:['Doctor b','Engineer r'],bury:['Nurse b','Tinkerer r'],d:'The President and the Bomber each have someone they must card share with.'},
+ {id:'spies',g:'roles',w:0.5,name:'Spies',cards:['Spy b','Spy r'],d:'Each one’s card shows the other team’s color.',big:1,goes:'coy',tip:'Spies work best with Coy Boys, because everyone has a reason to color share.'},
+ {id:'coy',g:'roles',w:0.5,name:'Coy Boys',cards:['Coy Boy b','Coy Boy r'],d:'They can only color share.',big:1},
+ {id:'shy',g:'roles',w:0.5,name:'Shy Guys',cards:['Shy Guy b','Shy Guy r'],d:'They can’t show anyone their card.'},
+ {id:'negotiator',g:'roles',w:0.5,name:'Negotiators',cards:['Negotiator b','Negotiator r'],d:'They can only card share.',big:1},
+ {id:'criminal',g:'roles',w:0.5,name:'Criminals',cards:['Criminal b','Criminal r'],d:'Card share with one and you can’t show your card anymore.',big:1,not:['Private Investigator'],goes:'psych',tip:'Criminals work best with Psychologists, who can undo the damage.'},
+ {id:'thug',g:'roles',w:0.5,name:'Thugs',cards:['Thug b','Thug r'],d:'Card share with one and you can only color share.',big:1,not:['Private Investigator'],goes:'psych',tip:'Thugs work best with Psychologists, who can undo the damage.'},
+ {id:'psych',g:'roles',w:0.5,name:'Psychologists',cards:['Psychologist b','Psychologist r'],d:'They can cure players who are shy or coy.'},
+ {id:'dealer',g:'roles',w:0.5,name:'Dealers',cards:['Dealer b','Dealer r'],d:'Card share with one and you can’t refuse a share anymore.'},
+ {id:'immune',g:'roles',w:0.5,name:'Immunologists',cards:['Immunologist b','Immunologist r'],d:'Nothing affects them.',not:['Zombie']},
+ {id:'ambassador',g:'roles',w:0.5,name:'Ambassadors',cards:['Ambassador b','Ambassador r'],d:'Face up all game, and free to walk between rooms.',big:1,not:['Zombie']},
+ {id:'agent',g:'roles',w:0.5,name:'Agents',cards:['Agent b','Agent r'],d:'Once per round, they force someone to card share with them.',big:1},
+ {id:'enforcer',g:'roles',w:0.5,name:'Enforcers',cards:['Enforcer b','Enforcer r'],d:'Once per round, they force two other players to card share.',big:1},
+ {id:'mayor',g:'roles',w:0.5,name:'Mayors',cards:['Mayor b','Mayor r'],d:'They can reveal themselves to make their vote count twice.'},
+ {id:'usurper',g:'roles',w:0.5,name:'Usurpers',cards:['Usurper b','Usurper r'],d:'Once per game, they can take over as leader.'},
+ {id:'security',g:'roles',w:0.5,name:'Security',cards:['Security b','Security r'],d:'Once per game, they stop a player being sent as a hostage.'},
+ {id:'angel',g:'roles',w:0.5,name:'Angels',cards:['Angel b','Angel r'],d:'They must always tell the truth.'},
+ {id:'demon',g:'roles',w:0.5,name:'Demons',cards:['Demon b','Demon r'],d:'They must always lie, which is harder than it sounds.'},
+ {id:'mime',g:'roles',w:0.5,name:'Mimes',cards:['Mime b','Mime r'],d:'They try to stay silent all game.'},
+ {id:'mummy',g:'roles',w:0.5,name:'Mummies',cards:['Mummy b','Mummy r'],d:'Card share with one and you have to stay quiet.'},
+ {id:'medic',g:'roles',w:0.5,name:'Medics',cards:['Medic b','Medic r'],d:'They clear conditions, so add them with Criminals, Thugs, Dealers or Mummies.',not:['Zombie']},
+ {id:'paranoid',g:'roles',w:0.5,name:'Paranoids',cards:['Paranoid b','Paranoid r'],d:'They can card share only once all game.'},
 ];
+// The first character already in the layout that this add-on clashes with, if any.
+const clash=(s,a)=>(a.not||[]).find(n=>[...s.blue,...s.red,...(s.pairs||[]),...(s.optional||[]),...(s.grey||[]),...(s.green||[])].includes(n));
 // The cards an add-on would bring that this layout doesn't already have, as [name, side].
 function addCards(s,a){
   const side={b:[...s.blue,...(s.pairs||[])],r:[...s.red,...(s.pairs||[])],g:s.grey||[],z:s.green||[]};
   return [...a.cards,...(s.bury&&a.bury||[])].map(c=>[c.slice(0,-2),c.slice(-1)]).filter(([n,c])=>!side[c].includes(n));
 }
 function withAdds(s,ids){
-  let o={...s,blue:[...s.blue],red:[...s.red],grey:[...(s.grey||[])],green:[...(s.green||[])],added:[],adds:[]};
+  let o={...s,blue:[...s.blue],red:[...s.red],grey:[...(s.grey||[])],green:[...(s.green||[])],added:[],adds:[],base:s.stars};let w=0;
   ADDONS.filter(a=>(ids||[]).includes(a.id)).forEach(a=>{
     const c=addCards(o,a);if(!c.length)return;
-    c.forEach(([n,t])=>{({b:o.blue,r:o.red,g:o.grey,z:o.green})[t].push(n);o.added.push(n+' '+t)});o.adds.push(a.id)});
+    c.forEach(([n,t])=>{({b:o.blue,r:o.red,g:o.grey,z:o.green})[t].push(n);o.added.push(n+' '+t)});o.adds.push(a.id);w+=a.w});
+  o.stars=Math.min(5,s.stars+Math.ceil(w));
   if(!o.adds.length)return o;
   const named=o.blue.length+o.red.length+2*(o.pairs||[]).length+o.grey.length+o.green.length-(o.bury?1:0);
   o.min=Math.max(s.min,named);o.max=s.min===s.max?o.min:Math.max(s.max,o.min);
@@ -146,7 +180,7 @@ function buildDeck(s,n){
   (s.pairs||[]).forEach(p=>{b.push(p);r.push(p)});
   let left=total-b.length-r.length-g.length-z.length,tb=0,tr=0;
   if(left<0) return null;
-  (s.optional||[]).forEach(p=>{if(left>=2){b.push(p);r.push(p);left-=2}});
+  (s.optional||[]).forEach(p=>{if(left>=2&&!b.includes(p)){b.push(p);r.push(p);left-=2}});
   const gap=Math.min(left,Math.abs(b.length-r.length));
   if(b.length<r.length)tb=gap;else tr=gap;
   left-=gap;
@@ -164,4 +198,4 @@ function endChecks(s,n){
   const list=names.map(x=>({x,...roleOf(s,x)})).map(o=>o.own&&o.t==='g'&&o.d?{...o,e:o.x+': '+o.d}:o).filter(o=>o.e);
   return {first:list.filter(o=>o.first).map(o=>o.e),rest:list.filter(o=>!o.first).map(o=>o.e),doctor:names.includes('Doctor'),engineer:names.includes('Engineer')};
 }
-if(typeof module!=='undefined') module.exports={ROLES,SETS,ADDONS,addCards,withAdds,buildDeck,roleOf,hostages,endChecks};
+if(typeof module!=='undefined') module.exports={ROLES,SETS,ADDONS,clash,addCards,withAdds,buildDeck,roleOf,hostages,endChecks};
