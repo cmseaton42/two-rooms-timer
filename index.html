@@ -141,7 +141,7 @@ dialog .alt{background:#cfd8e8;color:var(--ink)}
 /* player page and its QR code */
 .cds{display:flex;flex-wrap:wrap;gap:0 8px}.ilist .cds{padding-bottom:6px;margin-top:-6px}.ilist .cds button,.cds button{display:inline-block;width:auto;min-height:44px;padding:6px 0;text-align:left}
 .cds button span,.ilist .cds button span{display:inline-block;background:var(--gold);color:var(--ink);border-radius:6px;padding:3px 9px;font-size:15px;line-height:1.3}.pick .cds button span{background:#fff}
-.off{font-weight:400;font-size:15.5px;color:#3d475c}#info dl p{margin:0}.k.cd{background:var(--gold);color:var(--ink)}#info .cds{display:flex}dl dt .link{min-height:36px;padding:4px 8px 4px 0}.cds button b,#view .ilist .cds button b,.ilist .cds button b{display:inline;font-size:inherit}
+.off{font-weight:400;font-size:15.5px;color:#3d475c}#info dl p{margin:0}.k.cd{background:var(--gold);color:var(--ink)}#info .cds{display:flex}dl dt .link{min-height:36px;padding:4px 8px 4px 0}.cds button b,.acts .link{padding-left:0}#view .ilist .cds button b,.ilist .cds button b{display:inline;font-size:inherit}
 #picked .wide{margin-top:20px;margin-bottom:6px}
 #qr{width:min(420px,100vw - 20px);max-width:none;max-height:min(94vh,94dvh);overflow:auto;padding:18px}#qr h2{font-size:34px}
 #qr #qc{display:block;margin:12px auto;width:min(100%,56vh)}#qc svg{display:block;width:100%;height:auto}
@@ -3071,7 +3071,7 @@ function draw(){
     <span class="rng">${rng(s)}</span><span class="rng">${s.src}</span></button>
     <p class="for"><b>${buildDeck(s,n).total} cards for ${n} players</b>${s.bury?', with one buried face down':''}</p>${cardsHTML(s,n)}
     <div class="acts">${on?'<span class="on">✓ Selected</span>':`<button class="btn sm" data-use="${s.id}">Select this layout</button>`}<button class="link" data-more="${s.id}">${o?'Hide details':'Roles and other player counts'}</button></div>
-    ${o?`<div class="body">${s.why||s.tip?`<p>${s.why} ${s.tip}</p>`:''}${s.url?`<p><a href="${s.url}" target="_blank" rel="noopener">See where this layout came from</a></p>`:''}${countsHTML(s)}${rolesHTML(s,n)}</div>`:''}</li>`};
+    ${o?`<div class="body">${s.why||s.tip?`<p>${s.why} ${s.tip}</p>`:''}${s.url?`<p><a href="${s.url}" target="_blank" rel="noopener">See where this layout came from</a></p>`:''}${countsHTML(s)}${rolesHTML(s,n)}<button class="btn wide" data-more="${s.id}" style="margin:18px 0 0">Hide details</button></div>`:''}</li>`};
   $('#sets').innerHTML=[['mine','My layouts'],['basic','Basic'],['medium','Medium'],['advanced','Advanced'],['fan','Fan made']].map(([k,t])=>{const a=list.filter(s=>sect(s)===k);
     return a.length?`<section><h3 class="cat">${t}</h3><ul class="sets">${a.map(item).join('')}</ul></section>`:''}).join('');
   const c=cur(),f=playable(c);
@@ -3116,7 +3116,7 @@ $('#sets').onclick=e=>{
   if(D.use){S.set=D.use;draw();scrollTo({top:$('main').offsetTop,behavior:calm});$('#n').focus({preventScroll:true});return}
   const row=()=>$(`[data-id="${id}"]`),y=row().getBoundingClientRect().top;
   S.open=S.open===id?null:id;
-  draw();scrollBy(0,row().getBoundingClientRect().top-y);
+  draw();scrollBy(0,row().getBoundingClientRect().top-(S.open===id?y:Math.max(y,12))); // closing from the bottom brings the layout's name back into view
   (D.more?$(`[data-more="${id}"]`):row()).focus({preventScroll:true});
 };
 // With no server, the link carries the whole setup. Built-in layouts only need their id.
