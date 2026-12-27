@@ -66,7 +66,7 @@ h4{font-size:18px;margin:14px 0 6px}
 table{width:100%;border-collapse:collapse;margin:8px 0 6px;font-size:15.5px;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:6px 6px 6px 0;border-bottom:1px solid #8d99b0;vertical-align:bottom}thead th{line-height:1.15}
 tr.now{font-weight:700}tr.now th::after{content:" (you)";white-space:nowrap}
-.body{padding:8px 0 20px}
+.body{padding:8px 0 20px;box-sizing:border-box}
 .body>p{margin-bottom:12px}
 .b{background:var(--blue)}.r{background:var(--red)}.g{background:var(--grey)}
 .tb{color:var(--blue)}.tr{color:var(--red)}.tg{color:var(--grey)}
@@ -3070,7 +3070,7 @@ function draw(){
     <span class="nm">${esc(s.name)}</span><span class="stars" role="img" aria-label="Difficulty ${s.stars} out of 5">${starsHTML(s.stars)}</span>
     <span class="rng">${rng(s)}</span><span class="rng">${s.src}</span></button>
     <p class="for"><b>${buildDeck(s,n).total} cards for ${n} players</b>${s.bury?', with one buried face down':''}</p>${cardsHTML(s,n)}
-    <div class="acts">${on?'<span class="on">✓ Selected</span>':`<button class="btn sm" data-use="${s.id}">Select this layout</button>`}<button class="link" data-more="${s.id}">${o?'Hide details':'Roles and other player counts'}</button></div>
+    <div class="acts">${on?'<span class="on">✓ Selected</span>':`<button class="btn sm" data-use="${s.id}">Select this layout</button>`}<button class="link" data-more="${s.id}">${o?'Hide details':'Show details'}</button></div>
     ${o?`<div class="body">${s.why||s.tip?`<p>${s.why} ${s.tip}</p>`:''}${s.url?`<p><a href="${s.url}" target="_blank" rel="noopener">See where this layout came from</a></p>`:''}${countsHTML(s)}${rolesHTML(s,n)}<button class="btn wide" data-more="${s.id}" style="margin:18px 0 0">Hide details</button></div>`:''}</li>`};
   $('#sets').innerHTML=[['mine','My layouts'],['basic','Basic'],['medium','Medium'],['advanced','Advanced'],['fan','Fan made']].map(([k,t])=>{const a=list.filter(s=>sect(s)===k);
     return a.length?`<section><h3 class="cat">${t}</h3><ul class="sets">${a.map(item).join('')}</ul></section>`:''}).join('');
@@ -3110,14 +3110,29 @@ $('#picked').onclick=async e=>{
     setMine(RAW.filter(m=>m.id!==s.id));saveMine();delete S.adds[s.id];S.set='first';draw();
   }
 };
+// Opens or closes a panel, keeping the page scrolled in step with it so nothing jumps.
+let moving=false;
+function fold(el,shut,step,done){
+  if(!el||calm==='auto')return done();
+  const H=el.offsetHeight,span=shut?H:Math.min(H,innerHeight),ms=shut?420:320;let t0=0;
+  moving=true;document.documentElement.style.overflowAnchor='none';el.style.overflow='hidden';
+  const paint=t=>{t0=t0||t;const p=Math.min(1,(t-t0)/ms),k=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+    const v=shut?1-k:k;el.style.height=(shut?H:span)*v+'px';el.style.padding=`${8*v}px 0 ${20*v}px`;el.style.opacity=shut?Math.max(0,1-k*1.6):k;step(k);
+    if(p<1)return requestAnimationFrame(paint);
+    el.style.cssText='';document.documentElement.style.overflowAnchor='';moving=false;done()};
+  if(!shut){el.style.height='0px';el.style.padding='0';el.style.opacity=0}
+  requestAnimationFrame(paint);
+}
 $('#sets').onclick=e=>{
   const b=e.target.closest('button');if(!b||b.dataset.info)return;
   const D=b.dataset,id=D.id||D.more;
   if(D.use){S.set=D.use;draw();scrollTo({top:$('main').offsetTop,behavior:calm});$('#n').focus({preventScroll:true});return}
-  const row=()=>$(`[data-id="${id}"]`),y=row().getBoundingClientRect().top;
-  S.open=S.open===id?null:id;
-  draw();scrollBy(0,row().getBoundingClientRect().top-(S.open===id?y:Math.max(y,12))); // closing from the bottom brings the layout's name back into view
-  (D.more?$(`[data-more="${id}"]`):row()).focus({preventScroll:true});
+  if(moving)return;
+  const row=()=>$(`[data-id="${id}"]`),top=()=>row().getBoundingClientRect().top,y=top(),closing=S.open===id;
+  const goal=closing?Math.max(y,12):y,focus=()=>(D.more?$(`[data-more="${id}"]`):row()).focus({preventScroll:true}); // closing from the bottom brings the layout's name back into view
+  const finish=()=>{draw();scrollBy(0,top()-goal);focus()};
+  if(closing)return fold(row().closest('li').querySelector('.body'),1,k=>scrollBy(0,top()-(y+(goal-y)*k)),()=>{S.open=null;finish()});
+  S.open=id;finish();fold(row().closest('li').querySelector('.body'),0,()=>scrollBy(0,top()-goal),()=>{});
 };
 // With no server, the link carries the whole setup. Built-in layouts only need their id.
 const linkFor=(o,view)=>{const s=getSet(o.set);return location.origin+location.pathname+`?${view?'v=1&':''}p=${o.n}&r=${o.r}&s=${s.mine?'own':s.id}`+(o.add.length?'&a='+o.add.join(','):'')+(s.mine?'#l='+pack(RAW.find(m=>m.id===s.id)):'')};
