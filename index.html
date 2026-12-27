@@ -145,7 +145,7 @@ dialog .alt{background:#cfd8e8;color:var(--ink)}
 #picked .wide{margin-top:20px;margin-bottom:6px}
 #qr{width:min(420px,100vw - 20px);max-width:none;max-height:min(94vh,94dvh);overflow:auto;padding:18px}#qr h2{font-size:34px}
 #qr #qc{display:block;margin:12px auto;width:min(100%,56vh)}#qc svg{display:block;width:100%;height:auto}
-.vh{color:#fff;background:linear-gradient(90deg,var(--blue) 50%,var(--red) 50%);padding:calc(env(safe-area-inset-top) + 22px) 0 20px;text-align:center}.vh h1{font-size:clamp(38px,12vw,60px);overflow-wrap:anywhere}.vh p{font-weight:700;margin-top:8px}
+.vh{color:#fff;background:linear-gradient(90deg,var(--blue) 50%,var(--red) 50%);padding:calc(env(safe-area-inset-top) + 22px) 0 20px;text-align:center}.vh h1{font-size:clamp(38px,12vw,60px);overflow-wrap:anywhere}.vh p{font-weight:700;margin-top:8px}.vh .btn{margin-top:14px;min-height:46px}
 #view .seg{margin-bottom:16px}#view .how ol,#view .how ul:not(.ilist){padding-left:1.35em;display:grid;gap:7px}#view .how h2{margin:26px 0 8px}#view .how h2:first-child{margin-top:0}#view .how dd{line-height:1.4}
 #view main{padding-top:18px;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 .gh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:#fff;border-radius:10px;padding:9px 12px;margin:24px 0 0}#view .gh h2{margin:0;font-size:25px}.gh span{font-weight:700;font-size:15.5px;white-space:nowrap}
@@ -3130,8 +3130,8 @@ async function send(u,title,b){
 const setupNow=()=>S.game?{n:S.game.n,r:S.game.r,set:S.game.set,add:S.game.add||[]}:{n:S.n,r:rounds(),set:S.set,add:cur().adds};
 $('#share').onclick=()=>send(linkFor(setupNow()),'Two Rooms and a Boom timer',$('#share'));
 let qrURL='';
-function showPlayers(){
-  qrURL=linkFor(setupNow(),1);let svg='';
+function showPlayers(url){
+  qrURL=url||linkFor(setupNow(),1);let svg='';
   if(qrURL.length<=1200)try{const c=qrcode(0,qrURL.length>400?'L':'M');c.addData(qrURL);c.make();svg=c.createSvgTag({cellSize:4,margin:16,scalable:true})}catch(e){}
   $('#qc').innerHTML=svg;if(svg){const g=$('#qc svg');g.setAttribute('role','img');g.setAttribute('aria-label','QR code for the player page')}
   $('#qp').textContent=svg?'Scan this for every character in the game and a rules cheat sheet. It never shows who has which card.':'This layout has too much text to fit in a QR code. Send the link instead.';
@@ -3435,12 +3435,15 @@ function openView(){
    <li>Everyone shows their card.${d.bury?' Turn over the buried card too. If it’s a key role, its backup takes over.':''}</li></ol>
   <h4>Who wins</h4><ul>${end.early?'<li>If Dr. Boom or the Tuesday Knight already ended the game, that result stands.</li>':''}${winLis(end.doctor,end.engineer)}${end.rest.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
   <p class="note" style="margin-top:18px">This is a short version of the rulebook. If they disagree, go with the rulebook.</p>`;
-  $('#view').innerHTML=`<header class="vh"><div class="wrap"><h1>${esc(s.name)}</h1><p>${n} players, ${r} rounds</p></div></header><main class="wrap">
+  $('#view').innerHTML=`<header class="vh"><div class="wrap"><h1>${esc(s.name)}</h1><p>${n} players, ${r} rounds</p><button class="btn" id="vs">Share with another player</button></div></header><main class="wrap">
   <div class="seg" id="vt" role="group" aria-label="What to show"><button data-v="who" aria-pressed="true">Characters</button><button data-v="how" aria-pressed="false">How to play</button></div>
   <div id="vwho">
   <p><b>Every character in this game.</b> Tap one for its full rules. This page never shows who has which card.</p>${notes.map(x=>`<p class="note">${x}</p>`).join('')}
   ${groups.map(([c,t,a,p])=>`<div class="gh ${c}"><h2>${t}</h2><span>${pl(c==='both'?a.length*2:a.length+p,'card')}</span></div><ul class="ilist">${a.map(x=>`<li><button data-info="${esc(x)}"><b class="t${c==='both'?'':c}">${esc(x)}</b><span>${esc(roleOf(s,x).d||'')}</span></button>${condRow(s,x)}</li>`).join('')}${p?`<li class="plain t${c}">${pl(p,`plain ${t} card`)}</li>`:''}</ul>`).join('')}
   ${condsIn(VIEW).length?`<h2>Conditions</h2><p class="note" style="margin:0">Limits and effects that some characters begin with or give to others.</p><ul class="ilist">${condList(condsIn(VIEW))}</ul>`:''}</div><div id="vhow" class="how" hidden>${how}</div></main>`;
+  // Passes on the same game, without anything a messaging app may have added to the address.
+  $('#qt').textContent='Share this game';
+  $('#vs').onclick=()=>showPlayers(location.origin+location.pathname+`?v=1&p=${n}&r=${r}&s=${s.mine?'own':s.id}`+(s.adds.length?'&a='+s.adds.join(','):'')+(s.mine?location.hash:''));
   $('#vt').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#vt button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#vwho').hidden=b.dataset.v!=='who';$('#vhow').hidden=b.dataset.v!=='how'};
 }
 if(VIEWING)openView();else{draw();render()}
