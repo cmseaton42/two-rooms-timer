@@ -46,6 +46,7 @@ main h2:first-child{margin-top:0}
 .row .rng{font-size:15.5px;color:#3d475c}
 .row>:nth-child(even){text-align:right}
 .stars{letter-spacing:1px;font-size:19px;color:var(--ink);white-space:nowrap}
+.half{font-weight:inherit;color:transparent;background:linear-gradient(90deg,var(--ink) 50%,var(--off,#a9b4c8) 50%);-webkit-background-clip:text;background-clip:text}.pick{--off:#a87a00}
 .stars i{font-style:normal;color:#a9b4c8}
 .pick{background:var(--gold);margin:0 -12px;padding:0 12px}.pick .stars i{color:#a87a00}.pick .rng,.pick .note{color:var(--ink)}
 .cat{font-size:34px;margin:26px 0 8px}
@@ -92,6 +93,7 @@ dl{display:grid;gap:8px;margin-bottom:14px}dt{font-weight:700}dd{margin:0}
 .tg2 .on2{background:var(--gold)}.roles .lift{color:var(--ink);font-weight:700}#picked .seg button{font-size:15.5px;padding:4px 2px}#picked .roles{margin:10px 0 14px}.lift1{margin:-4px 0 12px}.had{font-size:15.5px;color:#3d475c}
 .wide{display:block;width:100%;margin-bottom:14px}
 #lvl button{font-size:16px;padding:4px 2px}
+#bs{display:flex;align-items:center;gap:18px}#bs .stars{font-size:28px}#bs .step{width:50px;height:50px}#bs .step:disabled{opacity:.35}
 .fl{display:block;font-weight:700;margin:14px 0 6px}
 .tx{width:100%;min-height:50px;font:inherit;color:inherit;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;background:var(--card)}
 .err{color:#a3141d;font-weight:700}.err:not(:empty){margin-top:6px}
@@ -170,7 +172,7 @@ dialog .alt{background:#cfd8e8;color:var(--ink)}
   <div class="about">
     <p><b>Two phones, one per room.</b> Send this setup to the other room (your own layouts go with it), then have both leaders press start together. <button class="btn" id="share" style="margin-top:8px;display:block">Send to the other room</button></p>
     <p style="margin-top:18px">Round lengths, hostage counts and card lists follow the publisher’s <a href="https://cdn.1j1ju.com/medias/ef/63/0c-two-rooms-and-a-boom-rulebook.pdf">version 4.0 rulebook</a>. Each layout shows its page. Add-ons are extras on top of the printed lists, with rules from the publisher’s <a href="https://cdn.1j1ju.com/medias/67/db/c8-two-rooms-and-a-boom-character-guide.pdf">character guide</a>. Layouts you build are saved in this browser, on this phone only. The one exception is The Second Game, from <a href="https://boardgamegeek.com/thread/982550/how-i-introduce-2r1b-to-a-new-group">a BoardGameGeek host’s guide</a>.</p>
-    <p>The rulebook allows up to 5 rounds but doesn’t describe a 4 round game. Here it’s the 4, 3, 2 and 1 minute rounds from the same chart. Star ratings, how much each add-on raises them, and maximum players are this app’s own judgment.</p>
+    <p>The rulebook allows up to 5 rounds but doesn’t describe a 4 round game. Here it’s the 4, 3, 2 and 1 minute rounds from the same chart. Star ratings, how much each add-on raises them (half a star for simple pairs), and maximum players are this app’s own judgment.</p>
     <p>An unofficial helper for the game by Alan Gerding and Sean McCoy. You need your own copy to play.</p>
   </div>
 </main>
@@ -182,7 +184,7 @@ dialog .alt{background:#cfd8e8;color:var(--ink)}
 <main class="wrap">
   <label class="fl" for="bn">Name</label><input class="tx" id="bn" maxlength="40" autocomplete="off" placeholder="Cousins vs. uncles">
   <p class="err" id="be" role="alert"></p>
-  <p class="flab" id="dl">Difficulty</p><div class="seg" id="bs" role="group" aria-labelledby="dl"></div>
+  <p class="flab" id="dl">Difficulty</p><div id="bs" role="group" aria-labelledby="dl"></div>
   <label class="chk"><input type="checkbox" id="bb"> <span><b>Bury a card.</b> One card goes face down, out of play. This adds the President’s Daughter and the Martyr as backups.</span></label>
   <h2>Characters</h2>
   <p class="note">The President and the Bomber are always in. Blue Team, Red Team and Gambler cards fill any seats you leave open.</p>
@@ -283,9 +285,9 @@ const NOCOLOR='No color sharing in this set, whatever your group size.';
    optional: pairs the rulebook marks optional, added when there are enough players.
    noTeam: the printed list has no Blue Team or Red Team cards. */
 const SETS=[
- {id:'first',name:'The Basic Game',stars:1,min:6,max:17,printed:6,src:'Rulebook, basic game',...PB,
+ {id:'first',name:'The Basic Game',stars:1,min:6,max:30,printed:6,src:'Rulebook, basic game',...PB,
   why:'The game in its simplest form. Start here if anyone is new.',tip:''},
- {id:'cardshare',name:'My First Card Share',stars:2,min:6,max:18,printed:6,src:'Rulebook p. 13',...PB,pairs:['Negotiator'],
+ {id:'cardshare',name:'My First Card Share',stars:1,min:6,max:30,printed:6,src:'Rulebook p. 13',...PB,pairs:['Negotiator'],
   why:'Teaches card sharing: two players show each other their full cards at the same time.',tip:NOCOLOR},
  {id:'doctor',name:'Fun with Card Sharing',stars:2,min:6,max:18,printed:6,src:'Rulebook p. 14',blue:['President','Doctor'],red:['Bomber','Engineer'],
   why:'Gives the President and the Bomber someone to find, so nobody can just hide.',tip:NOCOLOR+' Both teams can lose, so say that before you start.'},
@@ -300,18 +302,18 @@ const SETS=[
   why:'The wrong card share ends the game on the spot. Great for small, bold groups.',tip:NOCOLOR+' With six players, this is also the “6 Player Instant Death” set on page 21.'},
  {id:'grey',name:'Grey-duation',stars:3,min:7,max:17,printed:7,src:'Rulebook p. 17',...PB,grey:['Sniper','Target','Decoy','Victim','Intern'],
   why:'Introduces grey roles: players with their own goals who aren’t on either team.',tip:'Never bury the Sniper, Target or Decoy. They need each other.'},
- {id:'second',name:'The Second Game',stars:3,min:10,max:22,src:'Not in the rulebook',blue:['President','Doctor'],red:['Bomber','Engineer'],pairs:['Shy Guy','Criminal','Psychologist'],
+ {id:'second',name:'The Second Game',stars:3.5,min:10,max:22,src:'Not in the rulebook',blue:['President','Doctor'],red:['Bomber','Engineer'],pairs:['Shy Guy','Criminal','Psychologist'],
   why:'A BoardGameGeek host’s follow-up for new groups. Sharing can silence you, and someone can cure it.',tip:'If you card share with a Criminal, you’re shy from then on.'},
- {id:'valentine',name:'Valentine’s Day',stars:3,min:12,max:18,printed:12,src:'Rulebook p. 23',blue:['President','Eris'],red:['Bomber','Cupid'],grey:['Ahab','Moby','Wife','Mistress','Rival','Intern','Survivor','Victim'],
+ {id:'valentine',name:'Valentine’s Day',stars:3.5,min:12,max:18,printed:12,src:'Rulebook p. 23',blue:['President','Eris'],red:['Bomber','Cupid'],grey:['Ahab','Moby','Wife','Mistress','Rival','Intern','Survivor','Victim'],
   why:'Couples, rivals and grudges. Each goal is easy, but together they pull the rooms apart.',tip:'Most of these players don’t care who wins. Make deals.'},
 
  {id:'infection',name:'Arbitrary Infection',stars:4,min:11,max:20,printed:11,bury:1,src:'Rulebook p. 25',blue:['President','Doctor','President’s Daughter','Nurse'],red:['Bomber','Engineer','Martyr','Tinkerer'],grey:['Agoraphobe'],green:['Zombie'],
   why:'The Standard with a Zombie loose in it. You have to share, and sharing can infect you.',tip:'You must bury a card. Play The Standard first.'},
  {id:'bipolar',name:'Bipolar',stars:4,min:12,max:20,printed:12,noTeam:1,src:'Rulebook p. 23',...PB,pairs:['Criminal','Enforcer','Psychologist','Dealer'],grey:['Nuclear Tyrant','Hot Potato'],
   why:'Forced shares, card swaps and a Tyrant who can beat everybody.',tip:'The Tyrant can’t refuse a share. Find them early.'},
- {id:'antitrust',name:'Antitrust',stars:4,min:13,max:22,printed:13,src:'Rulebook p. 23',...PB,pairs:['Criminal','Immunologist','Ambassador','Spy','Coy Boy'],grey:['Hot Potato'],
+ {id:'antitrust',name:'Antitrust',stars:4.5,min:13,max:22,printed:13,src:'Rulebook p. 23',...PB,pairs:['Criminal','Immunologist','Ambassador','Spy','Coy Boy'],grey:['Hot Potato'],
   why:'Nothing you see is safe to believe, and Ambassadors carry news between rooms.',tip:'Ambassadors announce themselves as soon as the cards are dealt.'},
- {id:'bashful',name:'Bashful Bash',stars:4,min:16,max:26,printed:14,src:'Rulebook p. 24',...PB,pairs:['Shy Guy','Coy Boy','Spy','Negotiator','Criminal','Thug','Psychologist'],
+ {id:'bashful',name:'Bashful Bash',stars:4.5,min:16,max:26,printed:14,src:'Rulebook p. 24',...PB,pairs:['Shy Guy','Coy Boy','Spy','Negotiator','Criminal','Thug','Psychologist'],
   why:'Almost everyone has a limit on what they can show, so bluffing wins it.',tip:'The rulebook prints “at least 14”, but its own list is 16 cards, so this starts at 16.'},
  {id:'coldwar',name:'Cold War',stars:5,min:15,max:26,printed:15,src:'Rulebook p. 24',blue:['President','Capitalist'],red:['Bomber','Socialist'],pairs:['Agent','Negotiator','Coy Boy','Spy'],grey:['MI6'],
   why:'Players switch teams mid-game, and Agents can force anyone to share.',tip:'Keep spare Blue Team and Red Team cards handy for the swaps.'},
@@ -320,7 +322,7 @@ const SETS=[
 ];
 
 /* Add-ons: small groups of cards that can go into any layout.
-   g: tab. w: how much harder it makes the game, in stars. Card endings b, r, g, z are the card's side.
+   g: tab. w: how much harder it makes the game, in stars. Half for one simple rule or goal, a full star for powers and surprises. Card endings b, r, g, z are the card's side.
    big: weak with 10 or fewer players. goes/tip: a companion and why. not: characters it clashes with.
    Clashes, companions and player notes come from the character guide. Weights are this app's own judgment. */
 const TABS=[['linked','Linked'],['goals','Own goals'],['wild','Wild cards'],['roles','Special roles']];
@@ -345,7 +347,7 @@ const ADDONS=[
  {id:'leprechaun',g:'wild',w:1,name:'Leprechaun',cards:['Leprechaun z'],d:'Share with it and you swap cards. You want to be holding it at the end.',not:['Nuclear Tyrant']},
  {id:'zombie',g:'wild',w:1,name:'Zombie',cards:['Zombie z'],d:'Anyone who shares with a Zombie joins the Zombies.',not:['Ambassador','Immunologist','Medic','Hot Potato','Usurper','Security']},
 
- {id:'doctor',g:'roles',w:.5,name:'Doctor and Engineer',cards:['Doctor b','Engineer r'],bury:['Nurse b','Tinkerer r'],d:'The President and the Bomber each have someone they must card share with.'},
+ {id:'doctor',g:'roles',w:1,name:'Doctor and Engineer',cards:['Doctor b','Engineer r'],bury:['Nurse b','Tinkerer r'],d:'The President and the Bomber each have someone they must card share with.'},
  {id:'spies',g:'roles',w:0.5,name:'Spies',cards:['Spy b','Spy r'],d:'Each one’s card shows the other team’s color.',big:1,goes:'coy',tip:'Spies work best with Coy Boys, because everyone has a reason to color share.'},
  {id:'coy',g:'roles',w:0.5,name:'Coy Boys',cards:['Coy Boy b','Coy Boy r'],d:'They can only color share.',big:1},
  {id:'shy',g:'roles',w:0.5,name:'Shy Guys',cards:['Shy Guy b','Shy Guy r'],d:'They can’t show anyone their card.'},
@@ -355,14 +357,14 @@ const ADDONS=[
  {id:'psych',g:'roles',w:0.5,name:'Psychologists',cards:['Psychologist b','Psychologist r'],d:'They can cure players who are shy or coy.'},
  {id:'dealer',g:'roles',w:0.5,name:'Dealers',cards:['Dealer b','Dealer r'],d:'Card share with one and you can’t refuse a share anymore.'},
  {id:'immune',g:'roles',w:0.5,name:'Immunologists',cards:['Immunologist b','Immunologist r'],d:'Nothing affects them.',not:['Zombie']},
- {id:'ambassador',g:'roles',w:0.5,name:'Ambassadors',cards:['Ambassador b','Ambassador r'],d:'Face up all game, and free to walk between rooms.',big:1,not:['Zombie']},
- {id:'agent',g:'roles',w:0.5,name:'Agents',cards:['Agent b','Agent r'],d:'Once per round, they force someone to card share with them.',big:1},
- {id:'enforcer',g:'roles',w:0.5,name:'Enforcers',cards:['Enforcer b','Enforcer r'],d:'Once per round, they force two other players to card share.',big:1},
+ {id:'ambassador',g:'roles',w:1,name:'Ambassadors',cards:['Ambassador b','Ambassador r'],d:'Face up all game, and free to walk between rooms.',big:1,not:['Zombie']},
+ {id:'agent',g:'roles',w:1,name:'Agents',cards:['Agent b','Agent r'],d:'Once per round, they force someone to card share with them.',big:1},
+ {id:'enforcer',g:'roles',w:1,name:'Enforcers',cards:['Enforcer b','Enforcer r'],d:'Once per round, they force two other players to card share.',big:1},
  {id:'mayor',g:'roles',w:0.5,name:'Mayors',cards:['Mayor b','Mayor r'],d:'They can reveal themselves to make their vote count twice.'},
  {id:'usurper',g:'roles',w:0.5,name:'Usurpers',cards:['Usurper b','Usurper r'],d:'Once per game, they can take over as leader.',not:['Zombie']},
- {id:'security',g:'roles',w:0.5,name:'Security',cards:['Security b','Security r'],d:'Once per game, they stop a player being sent as a hostage.',not:['Zombie']},
+ {id:'security',g:'roles',w:1,name:'Security',cards:['Security b','Security r'],d:'Once per game, they stop a player being sent as a hostage.',not:['Zombie']},
  {id:'angel',g:'roles',w:0.5,name:'Angels',cards:['Angel b','Angel r'],d:'They must always tell the truth.'},
- {id:'demon',g:'roles',w:0.5,name:'Demons',cards:['Demon b','Demon r'],d:'They must always lie, which is harder than it sounds.'},
+ {id:'demon',g:'roles',w:1,name:'Demons',cards:['Demon b','Demon r'],d:'They must always lie, which is harder than it sounds.'},
  {id:'mime',g:'roles',w:0.5,name:'Mimes',cards:['Mime b','Mime r'],d:'They try to stay silent all game.'},
  {id:'mummy',g:'roles',w:0.5,name:'Mummies',cards:['Mummy b','Mummy r'],d:'Card share with one and you have to stay quiet.'},
  {id:'medic',g:'roles',w:0.5,name:'Medics',cards:['Medic b','Medic r'],d:'They clear conditions, so add them with Criminals, Thugs, Dealers or Mummies.',not:['Zombie']},
@@ -380,7 +382,7 @@ function withAdds(s,ids){
   ADDONS.filter(a=>(ids||[]).includes(a.id)).forEach(a=>{
     const c=addCards(o,a);if(!c.length)return;
     c.forEach(([n,t])=>{({b:o.blue,r:o.red,g:o.grey,z:o.green})[t].push(n);o.added.push(n+' '+t)});o.adds.push(a.id);w+=a.w});
-  o.stars=Math.min(5,s.stars+Math.ceil(w));
+  o.stars=Math.min(5,s.stars+w);
   if(!o.adds.length)return o;
   const named=o.blue.length+o.red.length+2*(o.pairs||[]).length+o.grey.length+o.green.length-(o.bury?1:0);
   o.min=Math.max(s.min,named);o.max=s.min===s.max?o.min:Math.max(s.max,o.min);
@@ -502,7 +504,7 @@ function norm(o){
   const teamOf=n=>{const c=own.find(c=>c.n===n);return c?c.t:has(ROLES,n)?(ROLES[n].t||''):null};
   const pick=(a,ts)=>[...new Set(arr(a))].filter(n=>typeof n==='string'&&!/^(President|Bomber|Blue Team|Red Team)$/.test(n)&&ts.includes(teamOf(n)));
   return {id:/^my-[a-z0-9]{4,20}$/.test(o.id)?o.id:'my-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
-    name,stars:Math.min(5,Math.max(1,Math.round(o.stars)||2)),bury:o.bury?1:0,
+    name,stars:Math.min(5,Math.max(1,Math.round(o.stars*2)/2||2)),bury:o.bury?1:0,
     blue:['President',...pick(o.blue,['b',''])],red:['Bomber',...pick(o.red,['r',''])],grey:pick(o.grey,['g']),green:pick(o.green,['z']),own};
 }
 function toSet(m){
@@ -539,7 +541,8 @@ if(!S.adds||typeof S.adds!=='object')S.adds={};
 const addsOf=id=>Array.isArray(S.adds[id])?S.adds[id]:[];
 const cur=()=>withAdds(getSet(S.set),addsOf(S.set)); // the selected layout with its add-ons
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const tier=s=>s.stars<=2?'basic':s.stars===3?'medium':'advanced';
+const tier=s=>s.stars<3?'basic':s.stars<4?'medium':'advanced';
+const starsHTML=k=>{const f=Math.floor(k),x=k>f?1:0;return '★'.repeat(f)+(x?'<b class="half">★</b>':'')+`<i>${'★'.repeat(5-f-x)}</i>`};
 const fits=s=>S.n>=s.min&&S.n<=s.max;
 const playable=s=>S.n>=s.min&&(s.min!==s.max||S.n===s.max);
 const rng=s=>s.mine?`${s.min} or more players`:s.min===s.max?`Exactly ${s.min} players`:`${s.min} to ${s.max} players`;
@@ -602,7 +605,7 @@ function pickedHTML(){
     if(s.tip)notes.push(s.tip);
     body=`<p><b>${d.total} cards for ${S.n} players</b>${s.bury?'. '+(buryStep(d)||'Bury one face down without looking')+'.':''}</p>${addonsHTML(s)}${tilesHTML(s,S.n)}${notes.map(x=>`<p class="note">${x}</p>`).join('')}`;
   }else body=`<p class="need"><b>${s.min===s.max?`${s.adds.length?'With these add-ons, this':'This'} layout is for exactly ${s.min} players.`:s.min>30?'That’s more characters than the 30 player limit.':`${s.adds.length?'With these add-ons, this':'This'} layout needs at least ${s.min} players.`}</b> ${s.adds.length?'Type a new player count above, or remove an add-on.':'Type a new player count above, or pick another layout.'}</p>${s.min>30?'':`<button class="btn sm" data-n="${s.min}">Use ${s.min} players</button>`}${addonsHTML(s)}`;
-  return `<div class="ph"><h2>${esc(s.name)}</h2><span class="stars" role="img" aria-label="Difficulty ${s.stars} out of 5">${'★'.repeat(s.stars)}<i>${'★'.repeat(5-s.stars)}</i></span></div>${body}
+  return `<div class="ph"><h2>${esc(s.name)}</h2><span class="stars" role="img" aria-label="Difficulty ${s.stars} out of 5">${starsHTML(s.stars)}</span></div>${body}
   <div class="acts"><button class="btn sm" data-p="list">Change layout</button>${s.mine?'<button class="link" data-p="edit">Edit</button><button class="link" data-p="del">Delete</button>':''}<button class="link" data-p="copy">Copy and edit</button></div>`;
 }
 function draw(){
@@ -621,7 +624,7 @@ function draw(){
   const item=s=>{
     const o=S.open===s.id,n=at(s),on=s.id===S.set;
     return `<li class="${on?'pick':''}"><button class="row" data-id="${s.id}" aria-expanded="${o}">
-    <span class="nm">${esc(s.name)}</span><span class="stars" role="img" aria-label="Difficulty ${s.stars} out of 5">${'★'.repeat(s.stars)}<i>${'★'.repeat(5-s.stars)}</i></span>
+    <span class="nm">${esc(s.name)}</span><span class="stars" role="img" aria-label="Difficulty ${s.stars} out of 5">${starsHTML(s.stars)}</span>
     <span class="rng">${rng(s)}</span><span class="rng">${s.src}</span></button>
     <p class="for"><b>${buildDeck(s,n).total} cards for ${n} players</b>${s.bury?', with one buried face down':''}</p>${cardsHTML(s,n)}
     <div class="acts">${on?'<span class="on">✓ Selected</span>':`<button class="btn sm" data-use="${s.id}">Select this layout</button>`}<button class="link" data-more="${s.id}">${o?'Hide details':'Roles and other player counts'}</button></div>
@@ -744,7 +747,7 @@ function closeBuild(top){B=null;$('#build').hidden=true;$('#setup').hidden=false
 const side=c=>({b:B.blue,r:B.red,g:B.grey,z:B.green})[c];
 function toggle(n,c,on){const a=side(c),i=a.indexOf(n);if(on===undefined)on=i<0;if(on&&i<0)a.push(n);if(!on&&i>=0)a.splice(i,1)}
 function drawBuild(){
-  $('#bs').innerHTML=[1,2,3,4,5].map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===B.stars}" aria-label="${k} out of 5">${k} ★</button>`).join('');
+  $('#bs').innerHTML=`<button type="button" class="step" data-k="-1" aria-label="Half a star easier"${B.stars<=1?' disabled':''}>−</button><span class="stars" role="img" aria-label="Difficulty ${B.stars} out of 5">${starsHTML(B.stars)}</span><button type="button" class="step" data-k="1" aria-label="Half a star harder"${B.stars>=5?' disabled':''}>+</button>`;
   $('#bb').checked=!!B.bury;
   document.querySelectorAll('#ct button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===cT));
   const all=[...B.own.map(c=>({n:c.n,t:c.t,d:c.d||'Your own character.',own:1})),...Object.keys(ROLES).filter(n=>!B.own.some(c=>c.n===n)&&!/^(President|Bomber|Blue Team|Red Team)$/.test(n)).sort().map(n=>({n,t:ROLES[n].t||'',d:ROLES[n].d}))];
@@ -760,7 +763,7 @@ function drawBuild(){
   $('#bsum').innerHTML=s.min>30?`<b>${k} characters</b><br>That’s too many. The most is 30 players.`:`<b>${k} characters, ${s.min}+ players</b>${w.length?`<br>${w[0]}.`:B.blue.length!==B.red.length?`<br>${B.blue.length} blue, ${B.red.length} red`:''}`;
 }
 $('#new').onclick=()=>openBuild();
-$('#bs').onclick=e=>{const b=e.target.closest('button');if(b){B.stars=+b.dataset.k;drawBuild();$(`[data-k="${B.stars}"]`).focus()}};
+$('#bs').onclick=e=>{const b=e.target.closest('button');if(b){const k=b.dataset.k;B.stars=Math.min(5,Math.max(1,B.stars+k/2));drawBuild();const f=$(`#bs [data-k="${k}"]`);(f.disabled?$(`#bs [data-k="${-k}"]`):f).focus({preventScroll:true})}};
 $('#bb').onchange=e=>{B.bury=e.target.checked?1:0;if(B.bury){toggle('President’s Daughter','b',true);toggle('Martyr','r',true)}drawBuild()};
 $('#br').onclick=e=>{
   const b=e.target.closest('button');if(!b||b.dataset.info)return;const D=b.dataset;
