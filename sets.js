@@ -19,7 +19,7 @@ const ROLES = {
   Negotiator:{d:'Can only card share. No color shares and no one-way reveals.'},
   Criminal:{d:'Card share with a Criminal and you become shy: no more showing your card.'},
   Thug:{d:'Card share with a Thug and you become coy: color shares only.'},
-  Psychologist:{d:'Can privately show their card to a shy or coy player to cure them.'},
+  Psychologist:{d:'Can privately show their card to a shy, coy or paranoid player to cure them.'},
   Immunologist:{d:'Immune to every power and condition.'},
   Ambassador:{d:'Card is face up all game. Walks freely between rooms, can’t vote, is never a hostage and doesn’t count toward your player count.'},
   Dealer:{d:'Card share with a Dealer and you become foolish: you can’t refuse a card share or a color share.'},
@@ -27,7 +27,7 @@ const ROLES = {
   Agent:{d:'Once per round, forces one player to card share with them.'},
   Mayor:{d:'In a room with an even number of players, reveals publicly to make their vote for a new leader count twice.'},
   Usurper:{d:'Once per game, reveals publicly to become the leader on the spot. Not in the last round, and the card stays face up after.'},
-  Medic:{d:'Card share with a Medic and you lose every condition you’ve picked up.'},
+  Medic:{d:'Card share with a Medic and all your conditions are removed.'},
   Gambler:{t:'g',d:'Before the big reveal, guesses whether Red, Blue or neither won. Wins if right.',e:'Gambler: say who you think won, Red, Blue or neither.',first:2},
   Sniper:{t:'g',d:'Shoots one player at the end. Wins by hitting the Target.',e:'Sniper: name who you shoot, in either room. You win if it’s the Target.',first:3},
   Target:{t:'g',d:'Wins if the Sniper doesn’t shoot them.',e:'Target wins if they weren’t shot.'},
@@ -259,6 +259,59 @@ const GUIDE='https://www.scribd.com/document/986877886/Documents-pub-Two-Rooms-a
 const PSY='A Psychologist can cure this.',FOOL=c=>`If you become foolish, it cancels out ${c} and you’re left with neither.`,LOW='Weak with 10 or fewer players.';
 const BACK=(a,b)=>[`Only matters if the ${a} is buried. Then you do everything the ${a} would, including ${b}.`];
 const SWAP=['Both players take on the powers and team of their new card.','A new card comes clean, so any condition you’d picked up is gone.','A new President or Bomber has to card share with the Doctor or Engineer again.'];
+/* Conditions, from the Classic guide. BEGINS and GIVES say which characters start with one or hand one out. */
+const BEGINS={Angel:'honest',Demon:'liar',Blind:'blind','Coy Boy':'coy','Shy Guy':'shy',Paranoid:'paranoid',Negotiator:'savvy',Leprechaun:'foolish','Nuclear Tyrant':'foolish',Immunologist:'immune',Ambassador:'immune',Zombie:'zombie'};
+const GIVES={Criminal:'shy',Thug:'coy',Dealer:'foolish',Mummy:'cursed',Cupid:'in love',Eris:'in hate',Zombie:'zombie',Bomber:'dead','Dr. Boom':'dead','Tuesday Knight':'dead'};
+const MEDIC='Card share with a Medic to remove it.',NOVOICE='Uses a spoken power, so it can’t be used while cursed.',
+ POTATO='Sharing trades your cards, and your new card comes clean. You’re now holding the Hot Potato, though.',LEPR='Sharing trades your cards, and your new card comes clean. Leprechauns begin foolish, though.',DRUNK='If the Drunk has this, trading for the sober card in the last round clears it.',
+ BLOCK={Immunologist:'Immune to every condition.',Ambassador:'Immune to every condition.'},
+ PSYCH='They privately show you their card. You can then card share with them right away, which cures you.',NOPSY='The guide only calls shy, coy and paranoid psych conditions, so a Psychologist can’t cure this one.';
+// d: what it means, m: other rules, x: how it plays with particular characters, p: guide pages.
+// cure, cancel, clear and block: every way out of it, by character. none: said when there isn't one.
+const CONDS={
+ honest:{p:'3',d:'You must always tell the truth out loud.',m:['Only spoken words count, so you can still mislead people in other ways.','Becoming a liar cancels it out, and you’re left with neither. No Classic character hands out liar, so that won’t normally happen.',NOPSY],
+  cure:{Medic:MEDIC},clear:{'Hot Potato':POTATO,Leprechaun:LEPR},x:{Demon:'Demons begin as liars, which is the opposite condition. They don’t pass it on.'}},
+ liar:{p:'7',d:'You must always lie out loud.',m:['Only spoken words count, so you can still show the truth in other ways.','Becoming honest cancels it out, and you’re left with neither. No Classic character hands out honest, so that won’t normally happen.',NOPSY],
+  cure:{Medic:MEDIC},clear:{'Hot Potato':POTATO,Leprechaun:LEPR},x:{Angel:'Angels begin honest, which is the opposite condition. They don’t pass it on.'}},
+ blind:{p:'3',d:'Do your best never to open your eyes during the game.',m:['The guide doesn’t list any condition that cancels it out.',NOPSY],
+  cure:{Medic:MEDIC},clear:{'Hot Potato':POTATO,Leprechaun:LEPR},x:{Mummy:'The guide says not to use the two together. A cursed player has to act things out, and you can’t see it.'}},
+ coy:{p:'5 and 18',d:'You can only color share. No card shares.',m:['It’s a psych condition.','Becoming foolish cancels it out, and you’re left with neither.','With 10 or fewer players there’s no color sharing, so being coy is the same as being shy.','The guide says a power can force a Coy Boy to card share, but can’t force someone a Thug made coy. Agree on this before you start.'],
+  cure:{Psychologist:PSYCH,Medic:'Removes it, but you have to card share with them. For a Coy Boy, an Enforcer can force that.'},
+  cancel:{Dealer:'Gives you foolish, which cancels it out. You have to card share with them, so for a Coy Boy, an Enforcer can force that.'},
+  clear:{'Hot Potato':'A color share is enough. '+POTATO,Leprechaun:'A color share is enough. '+LEPR,Drunk:DRUNK},block:BLOCK,
+  x:{Agent:'Can force a Coy Boy to card share with them.',Enforcer:'Can force a Coy Boy to card share with another player.',Spy:'A color share with a Spy shows you the wrong team.',Conman:'Agree to color share with them and you both have to show your full cards.',Zombie:'A color share is enough to infect you.',Negotiator:'If a Negotiator becomes coy, they can’t do anything with their card.',Doctor:'If the President is coy, they can’t choose to card share with the Doctor, and Blue needs that share.',Engineer:'If the Bomber is coy, they can’t choose to card share with the Engineer, and Red needs that share.'}},
+ shy:{p:'6 and 17',d:'You can’t show any part of your card to anyone.',m:['It’s a psych condition.','Becoming foolish cancels it out, and you’re left with neither.'],
+  cure:{Psychologist:PSYCH,Medic:'Removes it, but you have to card share with them. An Enforcer can force that.'},
+  cancel:{Dealer:'Gives you foolish, which cancels it out. You have to card share with them, and an Enforcer can force that.'},
+  clear:{'Hot Potato':'You can’t agree to a share, but an Enforcer can force one. '+POTATO,Leprechaun:'You can’t agree to a share, but an Enforcer can force one. '+LEPR,Drunk:DRUNK},block:BLOCK,
+  x:{Agent:'Their power still works on you, so they can force you to card share with them.',Enforcer:'Their power still works on you, so they can force you to card share with another player.',Negotiator:'If a Negotiator becomes shy, they can’t do anything with their card.',Doctor:'If the President is shy, they can’t choose to card share with the Doctor, and Blue needs that share.',Engineer:'If the Bomber is shy, they can’t choose to card share with the Engineer, and Red needs that share.','Private Eye':'Shy players make it much harder to work out the buried card.'}},
+ paranoid:{p:'14',d:'You can only card share, and only once in the whole game.',m:['It’s a psych condition.','Becoming foolish cancels it out, and you’re left with neither.'],
+  cure:{Psychologist:PSYCH,Medic:'Card share with a Medic to remove it. If you’ve already used your one share, a power has to force it.'},
+  cancel:{Dealer:'Gives you foolish, which cancels it out. If you’ve already used your one share, a power has to force it.'},
+  clear:{'Hot Potato':POTATO,Leprechaun:LEPR},x:{Agent:'A card share they force doesn’t use up your one share.',Enforcer:'A card share they force doesn’t use up your one share.'}},
+ savvy:{p:'13',d:'You can only card share. No color shares, and no private or public reveals.',m:['If you also become coy or shy, you’re stuck with both and can’t do anything with your card.','The guide doesn’t list any condition that cancels it out.',NOPSY],
+  cure:{Medic:MEDIC},clear:{'Hot Potato':POTATO,Leprechaun:LEPR},x:{Criminal:'Makes you shy as well, so you can’t do anything with your card.',Thug:'Makes you coy as well, so you can’t do anything with your card.',Psychologist:'Can’t cure savvy, but can cure the shy or coy you picked up on top of it.'}},
+ foolish:{p:'6, 10, 13 and 14',d:'You can’t refuse an offer to card share or color share.',m:['Becoming shy, coy or paranoid cancels it out, and you’re left with neither. No Classic character hands out paranoid.',NOPSY],
+  cure:{Medic:MEDIC},cancel:{Criminal:'Gives you shy, which cancels it out.',Thug:'Gives you coy, which cancels it out.'},clear:{'Hot Potato':POTATO+' The guide says foolish and the Hot Potato don’t mix well.',Drunk:DRUNK},block:BLOCK,
+  x:{Leprechaun:'Take their card and you’re still foolish, because Leprechauns begin that way.','Shy Guy':'If a Shy Guy becomes foolish, they’re left with neither condition.','Coy Boy':'If a Coy Boy becomes foolish, they’re left with neither condition.',Paranoid:'If a Paranoid player becomes foolish, they’re left with neither condition.',Zombie:'You can’t refuse a share with a Zombie, so you’re easy to infect.'}},
+ cursed:{p:'13',d:'Do your best not to make any noise.',m:['You can’t use any power that needs you to speak.','The guide doesn’t list any condition that cancels it out.',NOPSY],
+  cure:{Medic:MEDIC},clear:{'Hot Potato':POTATO,Leprechaun:LEPR,Drunk:DRUNK},block:BLOCK,
+  x:{Agent:NOVOICE,Enforcer:NOVOICE,Bouncer:NOVOICE,Cupid:NOVOICE,Eris:NOVOICE,Security:NOVOICE,Blind:'The guide says not to use the two together. A Blind player can’t see you act things out.'}},
+ immune:{p:'2 and 10',d:'No power or condition affects you.',m:['Never lie about being immune.'],none:'Nothing removes it. Even the powers that clear conditions don’t work on you.',
+  x:{Zombie:'They can never infect you, which makes it very hard for Team Zombie to win.',Ambassador:'Ambassadors don’t count for or against Team Zombie.',Agent:'They can’t force you to card share.',Enforcer:'They can’t force you to card share.',Bouncer:'They can’t throw you out of the room.',Security:'They can’t stop you leaving as a hostage.',Criminal:'You can card share with them and not become shy.',Thug:'You can card share with them and not become coy.',Dealer:'You can card share with them and not become foolish.',Mummy:'You can card share with them and not be cursed.',Cupid:'They can’t make you fall in love.',Eris:'They can’t make you hate anyone.','Hot Potato':'Sharing with them doesn’t trade your cards.',Leprechaun:'Sharing with them doesn’t trade your cards.'}},
+ 'in love':{p:'6',d:'You win only if you end the game in the same room as the player you’re in love with.',m:['This replaces whatever you were trying to do before.','Being made to hate someone cancels it out for you alone, and you’re left with neither.',NOPSY],
+  cure:{Medic:MEDIC},cancel:{Eris:'Gives you in hate, which cancels it out.'},clear:{'Hot Potato':POTATO,Leprechaun:LEPR,Drunk:DRUNK},block:BLOCK,
+  x:{President:'Cupid can win it for Red by making the President and the Bomber fall in love.',Zombie:'Being a zombie also replaces your goal. The guide doesn’t say which one counts, so agree before you start.'}},
+ 'in hate':{p:'9',d:'You win only if you end the game in a different room from the player you hate.',m:['This replaces whatever you were trying to do before.','Being made to fall in love cancels it out for you alone, and you’re left with neither.',NOPSY],
+  cure:{Medic:MEDIC},cancel:{Cupid:'Gives you in love, which cancels it out.'},clear:{'Hot Potato':POTATO,Leprechaun:LEPR,Drunk:DRUNK},block:BLOCK,
+  x:{President:'Eris can win it for Blue by making the President and the Bomber hate each other.',Zombie:'Being a zombie also replaces your goal. The guide doesn’t say which one counts, so agree before you start.'}},
+ zombie:{p:'20',d:'You’re on Team Zombie. You win if everyone who isn’t dead at the end is a zombie.',m:['This replaces whatever you were trying to do before.','Anyone who card shares or color shares with you becomes a zombie too, so tell them when it happens.','The guide doesn’t list any condition that cancels it out.',NOPSY],
+  cure:{Medic:'Card share with a Medic to remove it. The guide says not to use Medics and the Zombie together.'},clear:{'Hot Potato':'A new card clears it, but that same share also infects. The guide doesn’t say which happens first, so agree before you start.',Leprechaun:'A new card clears it, but that same share also infects. The guide doesn’t say which happens first, so agree before you start.',Drunk:DRUNK},
+  block:{Immunologist:'Immune to every condition. The guide says not to use them with the Zombie.',Ambassador:'Immune to every condition, and doesn’t count for or against Team Zombie.'},
+  x:{Bomber:'Players in the Bomber’s room at the end are dead, so they don’t count when you check whether Team Zombie won.'}},
+ dead:{p:'4, 8 and 19',d:'You were caught in an explosion. Blue wins if the President isn’t dead at the end, and Red wins if the President is.',m:['It normally happens to everyone in the Bomber’s room when the game ends.'],none:'Nothing removes it. The game ends as soon as it happens.',
+  x:{'Dr. Boom':'Card shares with the President, and everyone in that room is dead at once. The game ends there.','Tuesday Knight':'Card shares with the Bomber, and everyone in that room except the President is dead at once. The game ends there.',Zombie:'Dead players don’t count when you check whether Team Zombie won.'}},
+};
 const INFO={
  Anarchist:{p:3,m:['Most rounds means 2 of 3, 3 of 4 or 3 of 5.'],g:'Minion.',x:'Hard if you’re not good at starting a movement. The Minion is your natural enemy.'},
  Blind:{p:3,m:['Keep the floor clear, and have someone guide you if you change rooms.'],g:'A considerate group.',x:'Not recommended with the Mummy.'},
@@ -333,4 +386,4 @@ const INFO={
  Agoraphobe:{p:2,m:['It doesn’t matter why you moved. If you leave your first room at all, you lose.'],g:'Traveler.',x:'Hard to win with characters who force room changes, such as the Bouncer.'},
  Zombie:{p:20,m:['Team Zombie wins if everyone still alive at the end is a zombie.','Being a zombie replaces whatever you were trying to do before.','New zombies infect others too, so tell people quietly when you share with them.'],g:'Doctor and Engineer.',x:'Not recommended with the Medic, the Immunologist or the Criminal.'},
 };
-if(typeof module!=='undefined') module.exports={ROLES,SETS,INFO,drunk,ambassadors,ADDONS,clash,addCards,withAdds,buildDeck,roleOf,hostages,endChecks};
+if(typeof module!=='undefined') module.exports={ROLES,SETS,INFO,CONDS,BEGINS,GIVES,drunk,ambassadors,ADDONS,clash,addCards,withAdds,buildDeck,roleOf,hostages,endChecks};
