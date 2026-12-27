@@ -66,7 +66,7 @@ h4{font-size:18px;margin:14px 0 6px}
 table{width:100%;border-collapse:collapse;margin:8px 0 6px;font-size:15.5px;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:6px 6px 6px 0;border-bottom:1px solid #8d99b0;vertical-align:bottom}thead th{line-height:1.15}
 tr.now{font-weight:700}tr.now th::after{content:" (you)";white-space:nowrap}
-.body{padding:8px 0 20px;box-sizing:border-box}
+.body{padding:8px 0 20px}.ghost{position:fixed;inset:0;overflow:hidden;pointer-events:none}
 .body>p{margin-bottom:12px}
 .b{background:var(--blue)}.r{background:var(--red)}.g{background:var(--grey)}
 .tb{color:var(--blue)}.tr{color:var(--red)}.tg{color:var(--grey)}
@@ -3110,29 +3110,53 @@ $('#picked').onclick=async e=>{
     setMine(RAW.filter(m=>m.id!==s.id));saveMine();delete S.adds[s.id];S.set='first';draw();
   }
 };
-// Opens or closes a panel, keeping the page scrolled in step with it so nothing jumps.
-let moving=false;
-function fold(el,shut,step,done){
-  if(!el||calm==='auto')return done();
-  const H=el.offsetHeight,span=shut?H:Math.min(H,innerHeight),ms=shut?420:320;let t0=0;
-  moving=true;document.documentElement.style.overflowAnchor='none';el.style.overflow='hidden';
-  const paint=t=>{t0=t0||t;const p=Math.min(1,(t-t0)/ms),k=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
-    const v=shut?1-k:k;el.style.height=(shut?H:span)*v+'px';el.style.padding=`${8*v}px 0 ${20*v}px`;el.style.opacity=shut?Math.max(0,1-k*1.6):k;step(k);
-    if(p<1)return requestAnimationFrame(paint);
-    el.style.cssText='';document.documentElement.style.overflowAnchor='';moving=false;done()};
-  if(!shut){el.style.height='0px';el.style.padding='0';el.style.opacity=0}
-  requestAnimationFrame(paint);
+// Opening and closing a layout. The page jumps straight to its finished state, then everything on screen
+// slides from where it was. Only transforms and fades run, so the phone never has to lay out the page mid-motion.
+const EASE='cubic-bezier(.22,.8,.24,1)',MS=400;
+let glide=[];
+const movers=()=>[...document.querySelectorAll('#sets li,#sets .cat,.about')].filter(e=>e.parentElement.matches('.sets,section,main'));
+const nameOf=e=>{const r=e.querySelector&&e.querySelector(':scope > .row');return r?r.dataset.id:e.textContent.slice(0,30)};
+function settle(){glide.forEach(f=>f());glide=[]}
+function slide(change,id,shut){
+  if(calm==='auto'||!document.body.animate)return change();
+  settle();
+  const vh=innerHeight,was=new Map(movers().map(e=>{const r=e.getBoundingClientRect();return [nameOf(e),r]}));
+  const old=shut&&$(`[data-id="${id}"]`).closest('li').querySelector('.body'),or=old&&old.getBoundingClientRect(),li=old&&old.closest('li'),lr=li&&li.getBoundingClientRect();
+  change();
+  const run=(e,frames,ms,end)=>{const a=e.animate(frames,{duration:ms,easing:EASE,fill:'both'});let over=0;const fin=()=>{if(over)return;over=1;a.cancel();end&&end()};a.onfinish=fin;glide.push(fin)};
+  // Measure everything first, then animate, so the page is laid out only once.
+  const seen=q=>q.bottom>0&&q.top<vh,plan=movers().map(e=>{const r=e.getBoundingClientRect(),k=nameOf(e);let w=was.get(k);
+    if(w&&shut&&k===id)w={top:w.top,bottom:w.top+r.height}; // only the part that stays, not the details
+    return w&&{e,r,w,d:w.top-r.top,me:k===id}}).filter(x=>x&&x.d&&(seen(x.w)||seen(x.r)));
+  // Cards that travel further than a screen start or stop just out of sight instead, keeping their spacing.
+  const far=plan.filter(x=>Math.abs(x.d)>vh),into=far.filter(x=>!seen(x.w)),out=far.filter(x=>!seen(x.r));
+  const up=-Math.max(0,...into.filter(x=>x.d<0).map(x=>x.r.bottom)),down=vh-Math.min(vh,...into.filter(x=>x.d>0).map(x=>x.r.top));
+  const drop=vh-Math.min(vh,...out.filter(x=>x.d<0).map(x=>x.w.top)),rise=-Math.max(0,...out.filter(x=>x.d>0).map(x=>x.w.bottom));
+  let pull=0;
+  plan.forEach(x=>{
+    const {e,d}=x;let from=d,to=0;
+    if(into.includes(x))from=d<0?up:down;else if(out.includes(x))to=d+(d<0?drop:rise);
+    if(!pull&&!x.me&&seen(x.w)&&seen(x.r))pull=-d;
+    const plain=e.matches('li:not(.pick)');if(plain)e.style.background='var(--paper)';
+    run(e,[{transform:`translateY(${from}px)`},{transform:`translateY(${to}px)`}],MS,()=>{if(plain)e.style.background=''});
+  });
+  const body=$(`[data-id="${id}"]`).closest('li').querySelector('.body');
+  if(!shut&&body)run(body,[{opacity:0,transform:'translateY(-14px)'},{opacity:1,transform:'none'}],MS);
+  if(old&&or.bottom>0&&or.top<vh){ // the details fade away where they were
+    const g=document.createElement('div');g.className='ghost';g.setAttribute('aria-hidden','true');g.inert=true;
+    const box=document.createElement('div');box.className=li.className;box.style.cssText=`position:absolute;margin:0;top:${or.top}px;left:${lr.left}px;width:${lr.width}px`;
+    box.append(old);g.append(box);$('#setup main').before(g);
+    run(box,[{opacity:1,transform:'none'},{opacity:0,transform:`translateY(${pull}px)`}],MS*.6,()=>g.remove());
+  }
 }
 $('#sets').onclick=e=>{
   const b=e.target.closest('button');if(!b||b.dataset.info)return;
   const D=b.dataset,id=D.id||D.more;
   if(D.use){S.set=D.use;draw();scrollTo({top:$('main').offsetTop,behavior:calm});$('#n').focus({preventScroll:true});return}
-  if(moving)return;
-  const row=()=>$(`[data-id="${id}"]`),top=()=>row().getBoundingClientRect().top,y=top(),closing=S.open===id;
-  const goal=closing?Math.max(y,12):y,focus=()=>(D.more?$(`[data-more="${id}"]`):row()).focus({preventScroll:true}); // closing from the bottom brings the layout's name back into view
-  const finish=()=>{draw();scrollBy(0,top()-goal);focus()};
-  if(closing)return fold(row().closest('li').querySelector('.body'),1,k=>scrollBy(0,top()-(y+(goal-y)*k)),()=>{S.open=null;finish()});
-  S.open=id;finish();fold(row().closest('li').querySelector('.body'),0,()=>scrollBy(0,top()-goal),()=>{});
+  settle();
+  const row=()=>$(`[data-id="${id}"]`),top=()=>row().getBoundingClientRect().top,y=top(),shut=S.open===id;
+  slide(()=>{S.open=shut?null:id;draw();scrollBy(0,top()-(shut?Math.max(y,12):y)); // closing from the bottom brings the layout's name back into view
+    (D.more?$(`[data-more="${id}"]`):row()).focus({preventScroll:true})},id,shut);
 };
 // With no server, the link carries the whole setup. Built-in layouts only need their id.
 const linkFor=(o,view)=>{const s=getSet(o.set);return location.origin+location.pathname+`?${view?'v=1&':''}p=${o.n}&r=${o.r}&s=${s.mine?'own':s.id}`+(o.add.length?'&a='+o.add.join(','):'')+(s.mine?'#l='+pack(RAW.find(m=>m.id===s.id)):'')};
