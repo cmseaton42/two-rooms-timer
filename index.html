@@ -146,6 +146,7 @@ dialog .alt{background:#cfd8e8;color:var(--ink)}
 #qr{width:min(420px,100vw - 20px);max-width:none;max-height:min(94vh,94dvh);overflow:auto;padding:18px}#qr h2{font-size:34px}
 #qr #qc{display:block;margin:12px auto;width:min(100%,56vh)}#qc svg{display:block;width:100%;height:auto}
 .vh{color:#fff;background:linear-gradient(90deg,var(--blue) 50%,var(--red) 50%);padding:calc(env(safe-area-inset-top) + 22px) 0 20px;text-align:center}.vh h1{font-size:clamp(38px,12vw,60px);overflow-wrap:anywhere}.vh p{font-weight:700;margin-top:8px}
+#view .seg{margin-bottom:16px}#view .how ol,#view .how ul:not(.ilist){padding-left:1.35em;display:grid;gap:7px}#view .how h2{margin:26px 0 8px}#view .how h2:first-child{margin-top:0}#view .how dd{line-height:1.4}
 #view main{padding-top:18px;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 .gh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:#fff;border-radius:10px;padding:9px 12px;margin:24px 0 0}#view .gh h2{margin:0;font-size:25px}.gh span{font-weight:700;font-size:15.5px;white-space:nowrap}
 .gh.both{background:linear-gradient(90deg,var(--red) 50%,var(--blue) 50%)}
@@ -3133,7 +3134,7 @@ function showPlayers(){
   qrURL=linkFor(setupNow(),1);let svg='';
   if(qrURL.length<=1200)try{const c=qrcode(0,qrURL.length>400?'L':'M');c.addData(qrURL);c.make();svg=c.createSvgTag({cellSize:4,margin:16,scalable:true})}catch(e){}
   $('#qc').innerHTML=svg;if(svg){const g=$('#qc svg');g.setAttribute('role','img');g.setAttribute('aria-label','QR code for the player page')}
-  $('#qp').textContent=svg?'Scan this to see every character in the game and what they do. It never shows who has which card.':'This layout has too much text to fit in a QR code. Send the link instead.';
+  $('#qp').textContent=svg?'Scan this for every character in the game and a rules cheat sheet. It never shows who has which card.':'This layout has too much text to fit in a QR code. Send the link instead.';
   $('#qr').showModal();$('#qr').scrollTop=0;$('#qt').focus({preventScroll:true});
 }
 $('#qs').onclick=()=>send(qrURL,'Characters in this game',$('#qs'));
@@ -3315,6 +3316,8 @@ function setWall(k){$('#wall').style.transform=`translateX(${Math.max(0,Math.min
 const clk=ms=>{const s=Math.ceil(ms/1000);return [...(Math.floor(s/60)+':'+String(s%60).padStart(2,'0'))].map(c=>`<span class="${c===':'?'c':''}">${c}</span>`).join('')};
 const btn=(id,t,c='')=>`<button class="btn ${c}" data-a="${id}">${t}</button>`;
 let shownSec=-1;
+// Blue and Red's result, depending on whether the Doctor and Engineer are in.
+const winLis=(doctor,engineer)=>doctor&&!engineer?'<li><b>Same room:</b> Red wins.</li><li><b>Different rooms:</b> Blue wins if the President card shared with the Doctor. If not, Red wins.</li>':engineer&&!doctor?'<li><b>Same room:</b> Red wins if the Bomber card shared with the Engineer. If not, Blue wins.</li><li><b>Different rooms:</b> Blue wins.</li>':doctor?'<li><b>Same room:</b> Red wins if the Bomber card shared with the Engineer. If not, Blue wins if the President card shared with the Doctor.</li><li><b>Different rooms:</b> Blue wins if the President card shared with the Doctor. If not, Red wins if the Bomber card shared with the Engineer.</li><li><b>Neither pair shared:</b> nobody wins.</li>':'<li><b>Same room:</b> Red wins.</li><li><b>Different rooms:</b> Blue wins.</li>';
 function render(){
   const g=S.game;$('#setup').hidden=!!g;$('#game').hidden=!g;if(!g)return;
   const s=withAdds(getSet(g.set),g.add),h=hostages(g.n-ambassadors(s,g.n),g.r)[g.i],N=durs().length,last=g.i===N-1;
@@ -3351,7 +3354,7 @@ function render(){
   } else {
     setWall(0);const {rest:e,doctor,engineer,early}=endChecks(s,g.n),bury=buildDeck(s,g.n).bury;
     M.innerHTML=`<div class="big">Boom!</div><p class="swap">President and Bomber, show your cards.</p><div class="panel"><ul class="steps">
-     ${bury?'<li>Turn over the buried card. If it’s a key role, its backup takes over.</li>':''}${early?'<li>If Dr. Boom or the Tuesday Knight already ended the game, that result stands.</li>':''}${doctor&&!engineer?'<li><b>Same room:</b> Red wins.</li><li><b>Different rooms:</b> Blue wins if the President card shared with the Doctor. If not, Red wins.</li>':engineer&&!doctor?'<li><b>Same room:</b> Red wins if the Bomber card shared with the Engineer. If not, Blue wins.</li><li><b>Different rooms:</b> Blue wins.</li>':doctor?'<li><b>Same room:</b> Red wins if the Bomber card shared with the Engineer. If not, Blue wins if the President card shared with the Doctor.</li><li><b>Different rooms:</b> Blue wins if the President card shared with the Doctor. If not, Red wins if the Bomber card shared with the Engineer.</li><li><b>Neither pair shared:</b> nobody wins.</li>':'<li><b>Same room:</b> Red wins.</li><li><b>Different rooms:</b> Blue wins.</li>'}${e.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+     ${bury?'<li>Turn over the buried card. If it’s a key role, its backup takes over.</li>':''}${early?'<li>If Dr. Boom or the Tuesday Knight already ended the game, that result stands.</li>':''}${winLis(doctor,engineer)}${e.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
     C.innerHTML=btn('again','Play again','gold main')+btn('home','Change setup');
   }
   $('#game').scrollTop=0;
@@ -3400,11 +3403,45 @@ function openView(){
   const nosy=k<=10||(s.tip||'').startsWith(NOCOLOR);
   const groups=[['b','Blue Team',solo(d.b),d.tb],['r','Red Team',solo(d.r),d.tr],['both','One on each team',both,0],['g','On their own',d.g,0],['z','Green',d.z.filter(x=>x!=='Drunk'),0],['p','Purple',d.z.filter(x=>x==='Drunk'),0]].filter(x=>x[2].length);
   const notes=[d.bury&&'One card gets buried, so one of these characters won’t be with any player.',d.drunk&&'One card is set aside as the sober card. The Drunk picks it up in the last round.',nosy&&'No color sharing or color reveals this game.'].filter(Boolean);
+  const has1=x=>[...d.b,...d.r,...d.g,...d.z].includes(x),end=endChecks(s,n),amb=has1('Ambassador'),powers=[...d.b,...d.r,...d.g,...d.z].some(x=>has(BEGINS,x)||(x!=='Bomber'&&has(GIVES,x))||['Agent','Enforcer'].includes(x));
+  const how=`<h2>The goal</h2><p>Everyone gets a secret card and starts in one of two rooms. <b class="tr">Red</b> wants the Bomber and the President in the same room at the end. <b class="tb">Blue</b> wants them apart.${d.g.length||d.z.length?' Everyone else has a goal of their own, listed under Characters.':''}</p>
+  ${end.doctor||end.engineer?`<p style="margin-top:8px">${[end.doctor&&'The President also has to card share with the Doctor for Blue to win',end.engineer&&(end.doctor?'the Bomber has to card share with the Engineer for Red to win':'The Bomber also has to card share with the Engineer for Red to win')].filter(Boolean).join(', and ')}.</p>`:''}
+  <h2>Rounds</h2><table><thead><tr><th scope="col">Round</th><th scope="col">Length</th><th scope="col">Hostages from each room</th></tr></thead><tbody>${hostages(k,r).map((x,i)=>`<tr><th scope="row">${i+1}</th><td>${r-i} min</td><td>${x}</td></tr>`).join('')}</tbody></table>
+  <h2>What happens each round</h2><ol>
+   <li>The timer starts in both rooms at once. In round 1, each room picks a leader right away.</li>
+   <li>Talk, show cards and make deals with the people in your room.</li>
+   <li>When time’s up, your leader picks the hostages and says who they are. The choice can’t be changed, and leaders can’t pick themselves.</li>
+   <li>The two leaders meet between the rooms, without the hostages, and start the next round’s timer.</li>
+   <li>The hostages swap rooms.</li></ol>
+  <p class="note">After the last round, the hostages still swap, but no new timer starts.${d.drunk?' If you’re the Drunk, trade for the sober card as the last round begins.':''}</p>
+  <h2>Leaders</h2><ul>
+   <li><b>First leader:</b> whoever someone else in the room picks first. You can’t pick yourself.</li>
+   <li><b>Voting one out:</b> raise one hand and point at the player you want, which can be you. Once more than half the room points at the same person, they’re the leader.</li>
+   <li><b>Stepping down:</b> a leader can offer the job to someone, who can say no. If they say yes, the old leader can’t take it back until the next round.</li></ul>
+  <h2>Showing your card</h2><dl>
+   <div><dt>Card share</dt><dd>You and one other player agree to show each other your full cards.</dd></div>
+   ${nosy?'':'<div><dt>Color share</dt><dd>You and one other player agree to show each other only the color.</dd></div>'}
+   <div><dt>Private reveal</dt><dd>You show your full card to someone. They don’t have to show theirs.</dd></div>
+   <div><dt>Public reveal</dt><dd>You show your full card to the room.</dd></div></dl>
+  <p class="note">${nosy?'No color sharing or color reveals this game. ':''}You can always say no to a share${powers?', unless a character’s power or condition says otherwise':''}.</p>
+  <h2>What’s allowed</h2><ul>
+   <li>Say whatever you like, true or not${has1('Angel')||has1('Demon')?', unless your character says otherwise':''}.</li>
+   <li>Don’t leave your room unless you’re a hostage${amb?' or an Ambassador':''}${has1('Bouncer')?', or a Bouncer sends you out':''}.</li>
+   <li>Don’t talk to, signal or listen in on the other room.</li>
+   <li>Don’t trade cards${['Hot Potato','Leprechaun','Drunk'].some(has1)?' unless a character makes you':''}.</li></ul>
+  <h2>How it ends</h2><ol>
+   <li>After the last hostages swap, stand with your final room. Keep your card hidden.</li>
+   ${end.first.map(x=>`<li>${esc(x)}</li>`).join('')}
+   <li>Everyone shows their card.${d.bury?' Turn over the buried card too. If it’s a key role, its backup takes over.':''}</li></ol>
+  <h4>Who wins</h4><ul>${end.early?'<li>If Dr. Boom or the Tuesday Knight already ended the game, that result stands.</li>':''}${winLis(end.doctor,end.engineer)}${end.rest.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <p class="note" style="margin-top:18px">This is a short version of the rulebook. If they disagree, go with the rulebook.</p>`;
   $('#view').innerHTML=`<header class="vh"><div class="wrap"><h1>${esc(s.name)}</h1><p>${n} players, ${r} rounds</p></div></header><main class="wrap">
+  <div class="seg" id="vt" role="group" aria-label="What to show"><button data-v="who" aria-pressed="true">Characters</button><button data-v="how" aria-pressed="false">How to play</button></div>
+  <div id="vwho">
   <p><b>Every character in this game.</b> Tap one for its full rules. This page never shows who has which card.</p>${notes.map(x=>`<p class="note">${x}</p>`).join('')}
   ${groups.map(([c,t,a,p])=>`<div class="gh ${c}"><h2>${t}</h2><span>${pl(c==='both'?a.length*2:a.length+p,'card')}</span></div><ul class="ilist">${a.map(x=>`<li><button data-info="${esc(x)}"><b class="t${c==='both'?'':c}">${esc(x)}</b><span>${esc(roleOf(s,x).d||'')}</span></button>${condRow(s,x)}</li>`).join('')}${p?`<li class="plain t${c}">${pl(p,`plain ${t} card`)}</li>`:''}</ul>`).join('')}
-  ${condsIn(VIEW).length?`<h2>Conditions</h2><p class="note" style="margin:0">Limits and effects that some characters begin with or give to others.</p><ul class="ilist">${condList(condsIn(VIEW))}</ul>`:''}
-  <h2>Rounds</h2><table><thead><tr><th scope="col">Round</th><th scope="col">Length</th><th scope="col">Hostages from each room</th></tr></thead><tbody>${hostages(k,r).map((x,i)=>`<tr><th scope="row">${i+1}</th><td>${r-i} min</td><td>${x}</td></tr>`).join('')}</tbody></table></main>`;
+  ${condsIn(VIEW).length?`<h2>Conditions</h2><p class="note" style="margin:0">Limits and effects that some characters begin with or give to others.</p><ul class="ilist">${condList(condsIn(VIEW))}</ul>`:''}</div><div id="vhow" class="how" hidden>${how}</div></main>`;
+  $('#vt').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#vt button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#vwho').hidden=b.dataset.v!=='who';$('#vhow').hidden=b.dataset.v!=='how'};
 }
 if(VIEWING)openView();else{draw();render()}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
