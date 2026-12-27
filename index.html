@@ -86,6 +86,10 @@ dl{display:grid;gap:8px;margin-bottom:14px}dt{font-weight:700}dd{margin:0}
 .tiles{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}
 .tiles li{color:#fff;border-radius:8px;min-height:54px;padding:6px 6px;font-weight:700;font-size:14.5px;letter-spacing:-.01em;hyphens:auto;line-height:1.15;overflow-wrap:anywhere;display:flex;flex-direction:column;justify-content:space-between}
 .tiles li b{font:700 24px/1 Passion,Impact,sans-serif}
+.tiles small{font-weight:400;font-size:13px}
+.adds{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{background:var(--gold);border-radius:10px;min-height:44px;padding:6px 12px;font-weight:700;text-align:left;line-height:1.15}
+.tg2 .on2{background:var(--gold)}.had{font-size:15.5px;color:#3d475c}
 .wide{display:block;width:100%;margin-bottom:14px}
 #lvl button{font-size:16px;padding:4px 2px}
 .fl{display:block;font-weight:700;margin:14px 0 6px}
@@ -157,7 +161,7 @@ dialog p{overflow-wrap:anywhere}dialog .alt{background:#cfd8e8;color:var(--ink)}
   <div id="sets"></div>
   <div class="about">
     <p><b>Two phones, one per room.</b> Send this setup to the other room (your own layouts go with it), then have both leaders press start together. <button class="btn" id="share" style="margin-top:8px;display:block">Send to the other room</button></p>
-    <p style="margin-top:18px">Round lengths, hostage counts and card lists follow the publisher’s <a href="https://cdn.1j1ju.com/medias/ef/63/0c-two-rooms-and-a-boom-rulebook.pdf">version 4.0 rulebook</a>. Each layout shows its page. Layouts you build are saved in this browser, on this phone only. The one exception is The Second Game, from <a href="https://boardgamegeek.com/thread/982550/how-i-introduce-2r1b-to-a-new-group">a BoardGameGeek host’s guide</a>.</p>
+    <p style="margin-top:18px">Round lengths, hostage counts and card lists follow the publisher’s <a href="https://cdn.1j1ju.com/medias/ef/63/0c-two-rooms-and-a-boom-rulebook.pdf">version 4.0 rulebook</a>. Each layout shows its page. Add-ons are extras on top of the printed lists, with rules from the publisher’s character guide. Layouts you build are saved in this browser, on this phone only. The one exception is The Second Game, from <a href="https://boardgamegeek.com/thread/982550/how-i-introduce-2r1b-to-a-new-group">a BoardGameGeek host’s guide</a>.</p>
     <p>The rulebook allows up to 5 rounds but doesn’t describe a 4 round game. Here it’s the 4, 3, 2 and 1 minute rounds from the same chart. Star ratings and maximum players are this app’s own judgment.</p>
     <p>An unofficial helper for the game by Alan Gerding and Sean McCoy. You need your own copy to play.</p>
   </div>
@@ -247,6 +251,11 @@ const ROLES = {
   "Hot Potato":{t:'g',d:'Swaps cards with anyone who shares with them. Whoever holds it at the end loses.',e:'Whoever holds the Hot Potato loses.'},
   "Nuclear Tyrant":{t:'g',d:'Wins alone if neither the President nor the Bomber card shares with them.',e:'Nuclear Tyrant wins alone unless the President or the Bomber card shared with them.'},
   Agoraphobe:{t:'g',d:'Wins by never leaving their first room.',e:'Agoraphobe wins if they never changed rooms.'},
+  Romeo:{t:'g',d:'Wins if Romeo, Juliet and the Bomber all end in the same room.',e:'Romeo and Juliet win if they’re both with the Bomber.'},
+  Juliet:{t:'g',d:'Wins if Juliet, Romeo and the Bomber all end in the same room.'},
+  Butler:{t:'g',d:'Wins if the Butler, the Maid and the President all end in the same room.',e:'Butler and Maid win if they’re both with the President.'},
+  Maid:{t:'g',d:'Wins if the Maid, the Butler and the President all end in the same room.'},
+  Leprechaun:{t:'z',d:'Swaps cards with anyone who card shares or color shares with them. Whoever holds it at the end wins. You can only be the Leprechaun once per game.',e:'Whoever holds the Leprechaun wins.'},
   "Private Investigator":{t:'g',d:'Wins by naming the buried card at the end. Only works if you bury a card.',e:'Private Investigator: name the buried card before anyone turns it over. You win if you’re right.',first:1},
   Angel:{d:'Must always tell the truth out loud.'},
   Demon:{d:'Must always lie out loud.'},
@@ -299,6 +308,39 @@ const SETS=[
   why:'A fight over who leads each room. The best choice for a big, experienced group.',tip:'Medics and Gorgons are optional in the rulebook. They join here at 18 and 20 players.'},
 ];
 
+/* Add-ons: small groups of cards that can go into any layout. x: b, r, g or z for the card's side. */
+const ADDONS=[
+ {id:'romeo',name:'Romeo and Juliet',cards:['Romeo g','Juliet g'],d:'They win by ending up together in the Bomber’s room.',big:1},
+ {id:'sniper',name:'Sniper, Target and Decoy',cards:['Sniper g','Target g','Decoy g'],d:'The Sniper takes one shot at the end and hopes it hits the Target.'},
+ {id:'butler',name:'Butler and Maid',cards:['Butler g','Maid g'],d:'They win by ending up together in the President’s room.',big:1},
+ {id:'ahab',name:'Ahab and Moby',cards:['Ahab g','Moby g'],d:'Each wants the other stuck with the Bomber.',goes:'wife'},
+ {id:'wife',name:'Wife and Mistress',cards:['Wife g','Mistress g'],d:'Each wants to be with the President without the other.',goes:'ahab'},
+ {id:'intern',name:'Intern and Victim',cards:['Intern g','Victim g'],d:'The Intern chases the President. The Victim chases the Bomber.'},
+ {id:'rival',name:'Rival and Survivor',cards:['Rival g','Survivor g'],d:'The Rival avoids the President. The Survivor avoids the Bomber.'},
+ {id:'cupid',name:'Cupid and Eris',cards:['Cupid r','Eris b'],d:'One makes two players fall in love. The other makes two players hate each other.'},
+ {id:'sudden',name:'Tuesday Knight and Dr. Boom',cards:['Tuesday Knight b','Dr. Boom r'],d:'One wrong card share ends the game on the spot.'},
+ {id:'doctor',name:'Doctor and Engineer',cards:['Doctor b','Engineer r'],bury:['Nurse b','Tinkerer r'],d:'The President and the Bomber each have someone they must card share with.'},
+ {id:'spies',name:'Two Spies',cards:['Spy b','Spy r'],d:'Each one’s card shows the other team’s color.'},
+ {id:'shy',name:'Two Shy Guys',cards:['Shy Guy b','Shy Guy r'],d:'They can’t show anyone their card.'},
+ {id:'potato',name:'Hot Potato',cards:['Hot Potato g'],d:'Share with it and you swap cards. Don’t be holding it at the end.'},
+ {id:'leprechaun',name:'Leprechaun',cards:['Leprechaun z'],d:'Share with it and you swap cards. You want to be holding it at the end.',not:'Nuclear Tyrant'},
+ {id:'mi6',name:'MI6',cards:['MI6 g'],d:'Must card share with both the President and the Bomber.'},
+];
+// The cards an add-on would bring that this layout doesn't already have, as [name, side].
+function addCards(s,a){
+  const side={b:[...s.blue,...(s.pairs||[])],r:[...s.red,...(s.pairs||[])],g:s.grey||[],z:s.green||[]};
+  return [...a.cards,...(s.bury&&a.bury||[])].map(c=>[c.slice(0,-2),c.slice(-1)]).filter(([n,c])=>!side[c].includes(n));
+}
+function withAdds(s,ids){
+  let o={...s,blue:[...s.blue],red:[...s.red],grey:[...(s.grey||[])],green:[...(s.green||[])],added:[],adds:[]};
+  ADDONS.filter(a=>(ids||[]).includes(a.id)).forEach(a=>{
+    const c=addCards(o,a);if(!c.length)return;
+    c.forEach(([n,t])=>{({b:o.blue,r:o.red,g:o.grey,z:o.green})[t].push(n);o.added.push(n+' '+t)});o.adds.push(a.id)});
+  if(!o.adds.length)return o;
+  const named=o.blue.length+o.red.length+2*(o.pairs||[]).length+o.grey.length+o.green.length-(o.bury?1:0);
+  o.min=Math.max(s.min,named);o.max=s.min===s.max?o.min:Math.max(s.max,o.min);
+  return o;
+}
 /* Exact cards for n players: named cards, then team cards to even the sides, then a Gambler if one seat is left. */
 function buildDeck(s,n){
   const total=n+(s.bury?1:0);
@@ -324,7 +366,7 @@ function endChecks(s,n){
   const list=names.map(x=>({x,...roleOf(s,x)})).map(o=>o.own&&o.t==='g'&&o.d?{...o,e:o.x+': '+o.d}:o).filter(o=>o.e);
   return {first:list.filter(o=>o.first).map(o=>o.e),rest:list.filter(o=>!o.first).map(o=>o.e),doctor:names.includes('Doctor'),engineer:names.includes('Engineer')};
 }
-if(typeof module!=='undefined') module.exports={ROLES,SETS,buildDeck,roleOf,hostages,endChecks};
+if(typeof module!=='undefined') module.exports={ROLES,SETS,ADDONS,addCards,withAdds,buildDeck,roleOf,hostages,endChecks};
 
 </script>
 <script>
@@ -341,7 +383,7 @@ function norm(o){
   const str=(x,m)=>typeof x==='string'?x.trim().slice(0,m):'',arr=x=>Array.isArray(x)?x.slice(0,60):[];
   const name=str(o.name,40);if(!name)return null;
   const own=[],seen=new Set();
-  arr(o.own).forEach(c=>{const n=str(c&&c.n,30);if(n&&!has(ROLES,n)&&!seen.has(n)){seen.add(n);own.push({n,t:['b','r','g'].includes(c.t)?c.t:'',d:str(c.d,160)})}});
+  arr(o.own).forEach(c=>{const n=str(c&&c.n,30);const t=['b','r','g'].includes(c&&c.t)?c.t:'';if(n&&!(has(ROLES,n)&&(ROLES[n].t||'')===t)&&!seen.has(n)){seen.add(n);own.push({n,t,d:str(c.d,160)})}});
   const teamOf=n=>{const c=own.find(c=>c.n===n);return c?c.t:has(ROLES,n)?(ROLES[n].t||''):null};
   const pick=(a,ts)=>[...new Set(arr(a))].filter(n=>typeof n==='string'&&!/^(President|Bomber|Blue Team|Red Team)$/.test(n)&&ts.includes(teamOf(n)));
   return {id:/^my-[a-z0-9]{4,20}$/.test(o.id)?o.id:'my-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
@@ -363,11 +405,12 @@ const unpack=t=>norm({...JSON.parse(new TextDecoder().decode(Uint8Array.from(ato
 
 const q=new URLSearchParams(location.search);
 if(q.has('p')&&!S.game){
-  S.n=+q.get('p');S.r=+q.get('r');S.set=q.get('s');
+  S.n=+q.get('p');S.r=+q.get('r');S.set=q.get('s');const adds=(q.get('a')||'').split(',');
   const m=/^#l=([\w-]{1,12000})$/.exec(location.hash);
   if(m)try{const l=unpack(m[1]),same=l&&RAW.find(x=>pack(x)===pack(l));
     if(l&&!same){setMine([...RAW,l]);saveMine()}
     if(l)S.set=(same||l).id}catch(e){}
+  if(getSet(S.set))S.adds={...S.adds,[S.set]:ADDONS.map(a=>a.id).filter(x=>adds.includes(x))};
   try{history.replaceState(null,'',location.pathname)}catch(e){}
 }
 if(S.game&&!S.game.r)S.game.r=S.game.long?5:3;
@@ -377,7 +420,9 @@ if(![3,4,5].includes(S.r))S.r=3;
 S.n=Math.min(30,Math.max(6,Math.round(S.n)||10));
 if(S.game&&!getSet(S.game.set))S.game=null;
 if(!getSet(S.set))S.set='first';
-const cur=()=>getSet(S.set);
+if(!S.adds||typeof S.adds!=='object')S.adds={};
+const addsOf=id=>Array.isArray(S.adds[id])?S.adds[id]:[];
+const cur=()=>withAdds(getSet(S.set),addsOf(S.set)); // the selected layout with its add-ons
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const tier=s=>s.stars<=2?'basic':s.stars===3?'medium':'advanced';
 const fits=s=>S.n>=s.min&&S.n<=s.max;
@@ -396,7 +441,7 @@ function cardsHTML(s,n){
   return `<div class="cards">${lines(buildDeck(s,n)).map(([c,t,a,k,tn])=>`<p><b class="k ${c}">${t} ${a.length+k}</b> ${a.map(esc).join(', ')}${k?`, ${k}&nbsp;×&nbsp;${tn}`:''}</p>`).join('')}</div>`;
 }
 function tilesHTML(s,n){
-  return lines(buildDeck(s,n)).map(([c,t,a,k,tn])=>`<h4>${t}: ${pl(a.length+k,'card')}</h4><ul class="tiles">${a.map(x=>`<li class="${c}">${esc(x)}</li>`).join('')}${k?`<li class="${c}">${tn}<b>×${k}</b></li>`:''}</ul>`).join('');
+  return lines(buildDeck(s,n)).map(([c,t,a,k,tn])=>`<h4>${t}: ${pl(a.length+k,'card')}</h4><ul class="tiles">${a.map(x=>`<li class="${c}">${esc(x)}${(s.added||[]).includes(x+' '+c)?'<small>Add-on</small>':''}</li>`).join('')}${k?`<li class="${c}">${tn}<b>×${k}</b></li>`:''}</ul>`).join('');
 }
 function countsHTML(s){
   if(s.min===s.max)return '';
@@ -413,8 +458,15 @@ function rolesHTML(s,n){
   const d=buildDeck(s,n);
   return `<h4>What each character does</h4><dl>${[...new Set([...d.b,...d.r,...d.g,...d.z])].map(x=>`<div><dt class="t${roleOf(s,x).t||''}">${esc(x)}</dt><dd>${esc(roleOf(s,x).d||'')}</dd></div>`).join('')}</dl>`;
 }
-const linked=d=>d.bury?d.g.filter(x=>['Sniper','Target','Decoy','Ahab','Moby','Wife','Mistress'].includes(x)):[];
+const linked=d=>d.bury?d.g.filter(x=>['Sniper','Target','Decoy','Ahab','Moby','Wife','Mistress','Romeo','Juliet','Butler','Maid'].includes(x)):[];
 const buryStep=d=>linked(d).length?`Set aside ${linked(d).join(', ')}. Shuffle the rest and bury one face down without looking, then shuffle the set-aside cards back in`:'';
+function addonsHTML(s){
+  const base=getSet(S.set),on=ADDONS.filter(a=>s.adds.includes(a.id));
+  return `<div class="adds">${on.map(a=>`<button class="chip" data-add="${a.id}" aria-label="Remove ${a.name}">${a.name} <span aria-hidden="true">✕</span></button>`).join('')}
+  <button class="btn sm" data-p="adds" aria-expanded="${!!S.addOpen}">${S.addOpen?'Done adding':on.length?'Change add-ons':'Add extra characters'}</button></div>
+  ${S.addOpen?`<ul class="roles">${ADDONS.map(a=>{const i=s.adds.includes(a.id),k=addCards(i?base:s,a).length,no=!i&&!k||!i&&a.not&&(s.grey||[]).includes(a.not);
+    return `<li><div><b>${a.name}</b><p>${a.d}${no&&k?` Doesn’t work with the ${a.not}.`:''}</p></div><div class="tg2">${no?`<span class="had">${k?'Not here':'Already in'}</span>`:`<button class="${i?'on2':''}" data-add="${a.id}" aria-pressed="${i}" aria-label="${a.name}, ${pl(k,'card')}">${i?'✓ Added':`Add ${k}`}</button>`}</div></li>`}).join('')}</ul>`:''}`;
+}
 function pickedHTML(){
   const s=cur(),ok=playable(s),notes=[];
   let body;
@@ -423,9 +475,12 @@ function pickedHTML(){
     if(d.uneven)notes.push('The teams are uneven at this player count. Try one more player, or change the characters.');
     if(m>7)notes.push(`You need ${m} plain cards for one team. The basic deck has 7 of each, so use spare cards or add more characters.`);
     if(!s.mine&&S.n>s.max)notes.push(`This is above the ${s.max} players this app suggests, but the cards still add up.`);
+    const A=ADDONS.filter(a=>s.adds.includes(a.id)),inn=n=>(s.grey||[]).includes(n);
+    if(S.n<=10&&A.some(a=>a.big))notes.push(A.filter(a=>a.big).map(a=>a.name).join(', and ')+' work better with 11 or more players.');
+    A.filter(a=>a.goes).forEach(a=>{const g=ADDONS.find(x=>x.id===a.goes);if(addCards(s,g).length)notes.push(`${a.name} can tilt the game toward one team. Adding ${g.name} evens it out.`)});
     if(s.tip)notes.push(s.tip);
-    body=`<p><b>${d.total} cards for ${S.n} players</b>${s.bury?'. '+(buryStep(d)||'Bury one face down without looking')+'.':''}</p>${tilesHTML(s,S.n)}${notes.map(x=>`<p class="note">${x}</p>`).join('')}`;
-  }else body=`<p class="need"><b>${s.min===s.max?`This layout is for exactly ${s.min} players.`:`This layout needs at least ${s.min} players.`}</b> Type a new player count above, or pick another layout.</p><button class="btn sm" data-n="${s.min}">Use ${s.min} players</button>`;
+    body=`<p><b>${d.total} cards for ${S.n} players</b>${s.bury?'. '+(buryStep(d)||'Bury one face down without looking')+'.':''}</p>${addonsHTML(s)}${tilesHTML(s,S.n)}${notes.map(x=>`<p class="note">${x}</p>`).join('')}`;
+  }else body=`<p class="need"><b>${s.min===s.max?`${s.adds.length?'With these add-ons, this':'This'} layout is for exactly ${s.min} players.`:s.min>30?'That’s more characters than the 30 player limit.':`${s.adds.length?'With these add-ons, this':'This'} layout needs at least ${s.min} players.`}</b> ${s.adds.length?'Type a new player count above, or remove an add-on.':'Type a new player count above, or pick another layout.'}</p>${s.min>30?'':`<button class="btn sm" data-n="${s.min}">Use ${s.min} players</button>`}${addonsHTML(s)}`;
   return `<div class="ph"><h2>${esc(s.name)}</h2><span class="stars" role="img" aria-label="Difficulty ${s.stars} out of 5">${'★'.repeat(s.stars)}<i>${'★'.repeat(5-s.stars)}</i></span></div>${body}
   <div class="acts"><button class="btn sm" data-p="list">Change layout</button>${s.mine?'<button class="link" data-p="edit">Edit</button><button class="link" data-p="del">Delete</button>':''}<button class="link" data-p="copy">Copy and edit</button></div>`;
 }
@@ -453,7 +508,7 @@ function draw(){
   $('#sets').innerHTML=[['mine','My layouts'],['basic','Basic'],['medium','Medium'],['advanced','Advanced']].map(([k,t])=>{const a=list.filter(s=>k==='mine'?s.mine:!s.mine&&tier(s)===k);
     return a.length?`<section><h3 class="cat">${t}</h3><ul class="sets">${a.map(item).join('')}</ul></section>`:''}).join('');
   const c=cur(),f=playable(c);
-  $('#sum').innerHTML=f?`<b>${esc(c.name)}</b><br>${S.n} players, ${rounds()} rounds`:`<b>${esc(c.name)}</b><br>Needs ${s1(c)} players`;
+  $('#sum').innerHTML=f?`<b>${esc(c.name)}</b>${c.adds.length?` + ${pl(c.adds.length,'add-on')}`:''}<br>${S.n} players, ${rounds()} rounds`:`<b>${esc(c.name)}</b><br>Needs ${s1(c)} players`;
   $('#go').disabled=!f;$('#go').style.opacity=f?1:.45;
   save();
 }
@@ -464,19 +519,26 @@ $('#less').onclick=()=>setN(S.n-1);
 $('#more').onclick=()=>setN(S.n+1);
 $('#n').onfocus=e=>e.target.select();
 $('#n').oninput=e=>{const v=Math.round(+e.target.value);if(v>=6&&v<=30){S.n=v;draw()}};
-$('#n').onblur=e=>{const v=Math.round(+e.target.value);setN(e.target.value===''||!Number.isFinite(v)?S.n:v)};
-$('#n').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+const typed=()=>{const t=$('#n').value,v=Math.round(+t);return t===''||!Number.isFinite(v)?S.n:Math.min(30,Math.max(6,v))};
+// Redrawing here would swallow the tap that caused the blur, so only fix the number shown.
+$('#n').onblur=()=>{const v=typed();if(v===S.n)$('#n').value=v;else setTimeout(()=>{if(document.activeElement!==$('#n'))setN(typed())},250)};
+$('#n').onkeydown=e=>{if(e.key==='Enter'){setN(typed());e.target.blur()}};
 $('#len').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.r=+b.dataset.v;draw()}};
 $('#lvl').onclick=e=>{const b=e.target.closest('button');if(b){S.lvl=b.dataset.v;draw()}};
 $('#bands').onclick=e=>{const b=e.target.closest('button');if(b){S.band=b.dataset.b;draw();$(`[data-b="${S.band}"]`).focus()}};
 $('#picked').onclick=async e=>{
   const b=e.target.closest('button');if(!b)return;const D=b.dataset,s=cur();
   if(D.n)return setN(+D.n);
+  if(D.add||D.p==='adds'){
+    const y=b.getBoundingClientRect().top,row=b.closest('.roles'),find=()=>D.add?$(`#picked .roles [data-add="${D.add}"]`)&&row?$(`#picked .roles [data-add="${D.add}"]`):$('#picked [data-p=adds]'):$('#picked [data-p=adds]');
+    if(D.add){const a=addsOf(S.set);S.adds[S.set]=a.includes(D.add)?a.filter(x=>x!==D.add):[...a,D.add]}else S.addOpen=S.addOpen?0:1;
+    draw();const f=find();if(row||!D.add)scrollBy(0,f.getBoundingClientRect().top-y);f.focus({preventScroll:true});return;
+  }
   if(D.p==='list')return $('#lh').scrollIntoView({behavior:calm});
   if(D.p==='edit')return openBuild(RAW.find(m=>m.id===s.id));
   if(D.p==='copy')return openBuild(asRaw(s));
   if(D.p==='del'&&await ask('Delete this layout?',`“${s.name}” will be removed from this phone. This can’t be undone.`,'Delete layout','Keep it')){
-    setMine(RAW.filter(m=>m.id!==s.id));saveMine();S.set='first';draw();
+    setMine(RAW.filter(m=>m.id!==s.id));saveMine();delete S.adds[s.id];S.set='first';draw();
   }
 };
 $('#sets').onclick=e=>{
@@ -489,7 +551,7 @@ $('#sets').onclick=e=>{
   (D.more?$(`[data-more="${id}"]`):row()).focus({preventScroll:true});
 };
 $('#share').onclick=async()=>{
-  const s=cur(),u=location.origin+location.pathname+`?p=${S.n}&r=${rounds()}&s=${S.set}`+(s.mine?'#l='+pack(RAW.find(m=>m.id===s.id)):''),b=$('#share');
+  const s=cur(),u=location.origin+location.pathname+`?p=${S.n}&r=${rounds()}&s=${S.set}`+(s.adds.length?'&a='+s.adds.join(','):'')+(s.mine?'#l='+pack(RAW.find(m=>m.id===s.id)):''),b=$('#share');
   try{ if(navigator.share) await navigator.share({title:'Two Rooms and a Boom timer',url:u});
     else{await navigator.clipboard.writeText(u);b.textContent='Link copied'} }
   catch(e){ if(e.name!=='AbortError') prompt('Copy this link',u) }
@@ -503,7 +565,7 @@ $('#dlg').onclose=()=>answer&&answer($('#dlg').returnValue==='yes');
 
 /* ---------- builder ---------- */
 let B=null,B0='',cT='',backY=0;
-const asRaw=s=>{if(s.mine)return {...RAW.find(m=>m.id===s.id),id:'',name:(s.name+' copy').slice(0,40)};
+const asRaw=s=>{if(s.mine)return {...RAW.find(m=>m.id===s.id),blue:s.blue,red:s.red,grey:s.grey,green:s.green,id:'',name:(s.name+' copy').slice(0,40)};
   const p=s.pairs||[];return {id:'',name:(s.name+' copy').slice(0,40),stars:s.stars,bury:s.bury?1:0,blue:[...s.blue,...p],red:[...s.red,...p],grey:[...(s.grey||[])],green:[...(s.green||[])],own:[]}};
 const snap=()=>JSON.stringify({...B,name:$('#bn').value});
 function openBuild(m){
@@ -518,7 +580,7 @@ function drawBuild(){
   $('#bs').innerHTML=[1,2,3,4,5].map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===B.stars}" aria-label="${k} out of 5">${k} ★</button>`).join('');
   $('#bb').checked=!!B.bury;
   document.querySelectorAll('#ct button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===cT));
-  const all=[...B.own.map(c=>({n:c.n,t:c.t,d:c.d||'Your own character.',own:1})),...Object.keys(ROLES).filter(n=>!/^(President|Bomber|Blue Team|Red Team)$/.test(n)).sort().map(n=>({n,t:ROLES[n].t||'',d:ROLES[n].d}))];
+  const all=[...B.own.map(c=>({n:c.n,t:c.t,d:c.d||'Your own character.',own:1})),...Object.keys(ROLES).filter(n=>!B.own.some(c=>c.n===n)&&!/^(President|Bomber|Blue Team|Red Team)$/.test(n)).sort().map(n=>({n,t:ROLES[n].t||'',d:ROLES[n].d}))];
   const W={b:'Blue',r:'Red',g:'Grey',z:'Green'};
   const row=o=>`<li><div><b>${esc(o.n)}</b><p>${esc(o.d)}</p>${o.own?`<button type="button" class="link" data-rm="${esc(o.n)}">Remove from list</button>`:''}</div><div class="tg2">${(o.t?[o.t]:['b','r']).map(c=>{const on=side(c).includes(o.n);
     return `<button type="button" class="${on?c:''}" data-r="${esc(o.n)}" data-c="${c}" aria-pressed="${on}" aria-label="${W[c]} ${esc(o.n)}">${on?'✓ ':''}${W[c]}</button>`}).join('')}</div></li>`;
@@ -526,7 +588,7 @@ function drawBuild(){
     .map(([t,f])=>{const a=all.filter(f);return a.length?`<h3 class="cat">${t}</h3><ul class="roles">${a.map(row).join('')}</ul>`:''}).join('');
   const s=toSet(B),k=B.blue.length+B.red.length+B.grey.length+B.green.length,inn=n=>[...B.blue,...B.red,...B.grey].includes(n);
   const w=[];
-  [['Sniper','Target','Decoy'],['Ahab','Moby'],['Wife','Mistress'],['Doctor','Engineer']].forEach(g=>{const i=g.filter(inn);if(i.length&&i.length<g.length)w.push(`${i[0]} goes with ${g.filter(x=>!inn(x)).join(' and ')}`)});
+  [['Sniper','Target','Decoy'],['Ahab','Moby'],['Wife','Mistress'],['Romeo','Juliet'],['Butler','Maid'],['Doctor','Engineer']].forEach(g=>{const i=g.filter(inn);if(i.length&&i.length<g.length)w.push(`${i[0]} goes with ${g.filter(x=>!inn(x)).join(' and ')}`)});
   if(!B.bury&&inn('Private Investigator'))w.push('The Private Investigator needs a buried card');
   $('#bsum').innerHTML=s.min>30?`<b>${k} characters</b><br>That’s too many. The most is 30 players.`:`<b>${k} characters, ${s.min}+ players</b>${w.length?`<br>${w[0]}.`:B.blue.length!==B.red.length?`<br>${B.blue.length} blue, ${B.red.length} red`:''}`;
 }
@@ -591,7 +653,7 @@ const btn=(id,t,c='')=>`<button class="btn ${c}" data-a="${id}">${t}</button>`;
 let shownSec=-1;
 function render(){
   const g=S.game;$('#setup').hidden=!!g;$('#game').hidden=!g;if(!g)return;
-  const s=getSet(g.set),h=hostages(g.n,g.r)[g.i],N=durs().length,last=g.i===N-1;
+  const s=withAdds(getSet(g.set),g.add),h=hostages(g.n,g.r)[g.i],N=durs().length,last=g.i===N-1;
   $('#rnd').innerHTML=['deal','reveal','boom'].includes(g.phase)?esc(s.name):`Round ${g.i+1} of ${N}`;
   $('#snd').textContent=S.sound?'Sound on':'Sound off';$('#snd').setAttribute('aria-pressed',!!S.sound);
   $('#game').className=g.phase==='boom'?'boom':'';shownSec=-1;
@@ -657,7 +719,7 @@ const act={
   home(){S.game=null;save();if(lock)lock.release().catch(()=>{});render();draw();scrollTo(0,0)}
 };
 $('#ctl').onclick=e=>{const b=e.target.closest('[data-a]');if(b)act[b.dataset.a]()};
-$('#go').onclick=()=>{wake();S.game={n:S.n,r:rounds(),set:S.set,i:0,left:0,phase:'deal'};save();render()};
+$('#go').onclick=()=>{wake();S.game={n:S.n,r:rounds(),set:S.set,add:cur().adds,i:0,left:0,phase:'deal'};save();render()};
 $('#snd').onclick=()=>{S.sound=S.sound?0:1;wake();save();$('#snd').textContent=S.sound?'Sound on':'Sound off';$('#snd').setAttribute('aria-pressed',!!S.sound)};
 $('#quit').onclick=async()=>{if(await ask('Quit this game?','The timer stops and you go back to setup. Your players and layout stay picked.','Quit game','Keep playing'))act.home()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.game){if(ac)wake();tick()}});

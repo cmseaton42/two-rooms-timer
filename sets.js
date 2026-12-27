@@ -49,6 +49,11 @@ const ROLES = {
   "Hot Potato":{t:'g',d:'Swaps cards with anyone who shares with them. Whoever holds it at the end loses.',e:'Whoever holds the Hot Potato loses.'},
   "Nuclear Tyrant":{t:'g',d:'Wins alone if neither the President nor the Bomber card shares with them.',e:'Nuclear Tyrant wins alone unless the President or the Bomber card shared with them.'},
   Agoraphobe:{t:'g',d:'Wins by never leaving their first room.',e:'Agoraphobe wins if they never changed rooms.'},
+  Romeo:{t:'g',d:'Wins if Romeo, Juliet and the Bomber all end in the same room.',e:'Romeo and Juliet win if they’re both with the Bomber.'},
+  Juliet:{t:'g',d:'Wins if Juliet, Romeo and the Bomber all end in the same room.'},
+  Butler:{t:'g',d:'Wins if the Butler, the Maid and the President all end in the same room.',e:'Butler and Maid win if they’re both with the President.'},
+  Maid:{t:'g',d:'Wins if the Maid, the Butler and the President all end in the same room.'},
+  Leprechaun:{t:'z',d:'Swaps cards with anyone who card shares or color shares with them. Whoever holds it at the end wins. You can only be the Leprechaun once per game.',e:'Whoever holds the Leprechaun wins.'},
   "Private Investigator":{t:'g',d:'Wins by naming the buried card at the end. Only works if you bury a card.',e:'Private Investigator: name the buried card before anyone turns it over. You win if you’re right.',first:1},
   Angel:{d:'Must always tell the truth out loud.'},
   Demon:{d:'Must always lie out loud.'},
@@ -101,6 +106,39 @@ const SETS=[
   why:'A fight over who leads each room. The best choice for a big, experienced group.',tip:'Medics and Gorgons are optional in the rulebook. They join here at 18 and 20 players.'},
 ];
 
+/* Add-ons: small groups of cards that can go into any layout. x: b, r, g or z for the card's side. */
+const ADDONS=[
+ {id:'romeo',name:'Romeo and Juliet',cards:['Romeo g','Juliet g'],d:'They win by ending up together in the Bomber’s room.',big:1},
+ {id:'sniper',name:'Sniper, Target and Decoy',cards:['Sniper g','Target g','Decoy g'],d:'The Sniper takes one shot at the end and hopes it hits the Target.'},
+ {id:'butler',name:'Butler and Maid',cards:['Butler g','Maid g'],d:'They win by ending up together in the President’s room.',big:1},
+ {id:'ahab',name:'Ahab and Moby',cards:['Ahab g','Moby g'],d:'Each wants the other stuck with the Bomber.',goes:'wife'},
+ {id:'wife',name:'Wife and Mistress',cards:['Wife g','Mistress g'],d:'Each wants to be with the President without the other.',goes:'ahab'},
+ {id:'intern',name:'Intern and Victim',cards:['Intern g','Victim g'],d:'The Intern chases the President. The Victim chases the Bomber.'},
+ {id:'rival',name:'Rival and Survivor',cards:['Rival g','Survivor g'],d:'The Rival avoids the President. The Survivor avoids the Bomber.'},
+ {id:'cupid',name:'Cupid and Eris',cards:['Cupid r','Eris b'],d:'One makes two players fall in love. The other makes two players hate each other.'},
+ {id:'sudden',name:'Tuesday Knight and Dr. Boom',cards:['Tuesday Knight b','Dr. Boom r'],d:'One wrong card share ends the game on the spot.'},
+ {id:'doctor',name:'Doctor and Engineer',cards:['Doctor b','Engineer r'],bury:['Nurse b','Tinkerer r'],d:'The President and the Bomber each have someone they must card share with.'},
+ {id:'spies',name:'Two Spies',cards:['Spy b','Spy r'],d:'Each one’s card shows the other team’s color.'},
+ {id:'shy',name:'Two Shy Guys',cards:['Shy Guy b','Shy Guy r'],d:'They can’t show anyone their card.'},
+ {id:'potato',name:'Hot Potato',cards:['Hot Potato g'],d:'Share with it and you swap cards. Don’t be holding it at the end.'},
+ {id:'leprechaun',name:'Leprechaun',cards:['Leprechaun z'],d:'Share with it and you swap cards. You want to be holding it at the end.',not:'Nuclear Tyrant'},
+ {id:'mi6',name:'MI6',cards:['MI6 g'],d:'Must card share with both the President and the Bomber.'},
+];
+// The cards an add-on would bring that this layout doesn't already have, as [name, side].
+function addCards(s,a){
+  const side={b:[...s.blue,...(s.pairs||[])],r:[...s.red,...(s.pairs||[])],g:s.grey||[],z:s.green||[]};
+  return [...a.cards,...(s.bury&&a.bury||[])].map(c=>[c.slice(0,-2),c.slice(-1)]).filter(([n,c])=>!side[c].includes(n));
+}
+function withAdds(s,ids){
+  let o={...s,blue:[...s.blue],red:[...s.red],grey:[...(s.grey||[])],green:[...(s.green||[])],added:[],adds:[]};
+  ADDONS.filter(a=>(ids||[]).includes(a.id)).forEach(a=>{
+    const c=addCards(o,a);if(!c.length)return;
+    c.forEach(([n,t])=>{({b:o.blue,r:o.red,g:o.grey,z:o.green})[t].push(n);o.added.push(n+' '+t)});o.adds.push(a.id)});
+  if(!o.adds.length)return o;
+  const named=o.blue.length+o.red.length+2*(o.pairs||[]).length+o.grey.length+o.green.length-(o.bury?1:0);
+  o.min=Math.max(s.min,named);o.max=s.min===s.max?o.min:Math.max(s.max,o.min);
+  return o;
+}
 /* Exact cards for n players: named cards, then team cards to even the sides, then a Gambler if one seat is left. */
 function buildDeck(s,n){
   const total=n+(s.bury?1:0);
@@ -126,4 +164,4 @@ function endChecks(s,n){
   const list=names.map(x=>({x,...roleOf(s,x)})).map(o=>o.own&&o.t==='g'&&o.d?{...o,e:o.x+': '+o.d}:o).filter(o=>o.e);
   return {first:list.filter(o=>o.first).map(o=>o.e),rest:list.filter(o=>!o.first).map(o=>o.e),doctor:names.includes('Doctor'),engineer:names.includes('Engineer')};
 }
-if(typeof module!=='undefined') module.exports={ROLES,SETS,buildDeck,roleOf,hostages,endChecks};
+if(typeof module!=='undefined') module.exports={ROLES,SETS,ADDONS,addCards,withAdds,buildDeck,roleOf,hostages,endChecks};
