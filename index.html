@@ -139,8 +139,9 @@ dialog p{overflow-wrap:anywhere}#info{width:min(560px,100vw - 20px);max-width:no
 .sml{font-size:15.5px;margin-right:12px}dt .link{font-weight:700;min-height:36px}
 dialog .alt{background:#cfd8e8;color:var(--ink)}
 /* player page and its QR code */
-.cds{display:flex;flex-wrap:wrap;gap:0 16px}.ilist .cds{padding-bottom:6px;margin-top:-6px}.ilist .cds button,.cds button{display:inline-block;width:auto;min-height:44px;padding:4px 0;font-weight:700;font-size:15.5px;text-decoration:underline;text-underline-offset:3px;text-align:left}
-.off{font-weight:400;font-size:15.5px;color:#3d475c}#info dl p{margin:0}.k.cd{background:var(--gold);color:var(--ink)}#info .cds{display:flex}#info dt .link{min-height:36px;padding:4px 8px 4px 0}
+.cds{display:flex;flex-wrap:wrap;gap:0 8px}.ilist .cds{padding-bottom:6px;margin-top:-6px}.ilist .cds button,.cds button{display:inline-block;width:auto;min-height:44px;padding:6px 0;text-align:left}
+.cds button span,.ilist .cds button span{display:inline-block;background:var(--gold);color:var(--ink);border-radius:6px;padding:3px 9px;font-size:15px;line-height:1.3}.pick .cds button span{background:#fff}
+.off{font-weight:400;font-size:15.5px;color:#3d475c}#info dl p{margin:0}.k.cd{background:var(--gold);color:var(--ink)}#info .cds{display:flex}dl dt .link{min-height:36px;padding:4px 8px 4px 0}.cds button b,#view .ilist .cds button b,.ilist .cds button b{display:inline;font-size:inherit}
 #picked .wide{margin-top:20px;margin-bottom:6px}
 #qr{width:min(420px,100vw - 20px);max-width:none;max-height:min(94vh,94dvh);overflow:auto;padding:18px}#qr h2{font-size:34px}
 #qr #qc{display:block;margin:12px auto;width:min(100%,56vh)}#qc svg{display:block;width:100%;height:auto}
@@ -3166,7 +3167,7 @@ const link=(t,self)=>t.replace(NAMES,(m,n,s,c)=>{
 /* ---------- conditions: shown as "~coy" wherever a character name would go ---------- */
 const cap=x=>x[0].toUpperCase()+x.slice(1),label=k=>k[0]==='~'?cap(k.slice(1)):k;
 const condOf=(s,n,map)=>!roleOf(s,n).own&&has(map,n)?map[n]:'';
-const condBtn=(c,t)=>`<button type="button" data-info="~${c}">${t} “${c}”</button>`;
+const condBtn=(c,t)=>`<button type="button" data-info="~${c}"><span>${t} <b>${c}</b></span></button>`;
 // The Bomber is in every game, so its own condition only shows on the Bomber's profile.
 const condRow=(s,n)=>{const b=condOf(s,n,BEGINS),g=n==='Bomber'?'':condOf(s,n,GIVES);return b||g?`<div class="cds">${b?condBtn(b,'Begins with'):''}${g?condBtn(g,b===g?'Also gives':'Gives'):''}</div>`:''};
 const inGame=c=>{const d=buildDeck(c.s,c.n);return d?[...new Set([...d.b,...d.r,...d.g,...d.z])]:[]};
